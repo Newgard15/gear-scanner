@@ -4,78 +4,283 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Scanner test</title>
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="HVZ Gear">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/jsqr@1.4.0/; style-src 'unsafe-inline'; img-src blob: data:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<title>HVZ Gear</title>
 <style>
-:root{--bg:#f4f4f1;--card:#fff;--ink:#161616;--dim:#63635e;--line:#d9d9d3;--ok:#17713c;--okbg:#e2f2e7}
-@media(prefers-color-scheme:dark){:root{--bg:#141413;--card:#20201e;--ink:#f3f3ee;--dim:#a5a59d;--line:#3a3a36;--ok:#74d199;--okbg:#1b3425}}
+:root{--bg:#f4f4f1;--card:#fff;--ink:#161616;--dim:#63635e;--line:#d9d9d3;--ok:#17713c;--okbg:#e2f2e7;--bad:#ab2a1c;--badbg:#fbe7e3}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--card:#20201e;--ink:#f3f3ee;--dim:#a5a59d;--line:#3a3a36;--ok:#74d199;--okbg:#1b3425;--bad:#ff9c8c;--badbg:#42201a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,system-ui,sans-serif}
-main{max-width:480px;margin:auto;padding:16px}
-h1{font-size:24px;margin:0 0 12px}
-#stage{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#000}
-video{width:100%;height:100%;object-fit:cover;display:block}
-#aim{position:absolute;inset:20%;border:3px solid #fffc;border-radius:12px;pointer-events:none}
-#stage.hit #aim{border-color:#3ddc84}
-button{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:inherit;font-weight:600}
-#msg{margin:12px 0;padding:14px;border-radius:10px;background:var(--card);font-weight:600}
-#msg.good{background:var(--okbg);color:var(--ok)}
-ol{margin:0;padding:0;list-style:none}
-li{display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
-.dim{color:var(--dim)}
+main{max-width:560px;margin:auto;padding:16px 16px 120px}
+h1{font-size:26px;margin:4px 0 2px}
+p{margin:0}.dim{color:var(--dim);font-size:15px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin-top:8px;padding:8px 14px;text-align:left}
+.row>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.num{font-variant-numeric:tabular-nums;font-weight:700}
+.box{width:28px;height:28px;border:2px solid var(--dim);border-radius:7px;flex:none;display:grid;place-items:center;font-weight:700}
+.on{background:var(--okbg)}.on .box{border-color:var(--ok);color:var(--ok)}
+.tag{color:var(--bad);font-weight:600;font-size:14px}
+.sum{margin:14px 0 6px;padding:12px 14px;border-radius:10px;background:var(--badbg);color:var(--bad);font-weight:600}
+.sum.done{background:var(--okbg);color:var(--ok)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar div{max-width:528px;margin:auto;display:flex;gap:10px}.bar button{flex:1}
+.acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+label{display:block;margin-top:14px;font-size:15px;color:var(--dim)}
+input,select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(94vw,420px);padding:16px}
+dialog::backdrop{background:#000a}
+#msg{min-height:50px;margin:10px 0;padding:12px;border-radius:10px;font-weight:600;background:var(--card)}
+.good{background:var(--okbg)!important;color:var(--ok)}.warn{background:var(--badbg)!important;color:var(--bad)}
+video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#000;display:block}
+#stage{position:relative}#aim{position:absolute;inset:15%;border:3px solid #fffc;border-radius:12px;pointer-events:none}#stage.hit #aim{border-color:#3ddc84}
+#saving{position:fixed;top:10px;right:12px;padding:4px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px}
+#digits{font-size:44px;font-weight:700;letter-spacing:.25em;text-align:center;font-variant-numeric:tabular-nums;padding-left:.25em}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.keys button{min-height:60px;font-size:24px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<main>
-<h1>Scanner test</h1>
-<div id="stage"><video id="vid" playsinline muted></video><div id="aim"></div></div>
-<button id="start">Start camera</button>
-<p id="msg" role="status">Tap Start camera, then allow the camera.</p>
-<ol id="list"></ol>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<main id="app"><p class="dim">Loading your gear…</p></main>
+<div id="saving" role="status" hidden>Saving…</div>
+<div class="bar" id="bar"><div><button class="main" id="bScan">Scan code</button><button id="bType">Type number</button></div></div>
+
+<dialog id="dlg" aria-label="Find gear">
+  <div id="cam"><div id="stage"><video id="vid" playsinline muted></video><div id="aim"></div></div>
+    <div id="photoWrap" hidden><button id="bPhoto" class="main" style="width:100%">Take a photo of the code</button>
+    <input id="photo" type="file" accept="image/*" capture="environment" hidden></div></div>
+  <div id="pad"><div id="digits" aria-live="polite">____</div><div class="keys" id="keys"></div></div>
+  <p id="msg" role="status"></p>
+  <div class="acts" style="margin-top:0"><button id="bSwap" style="flex:1"></button><button id="bDone" class="main" style="flex:1">Done</button></div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
 <script>
-// Camera test only. Nothing is saved or sent anywhere.
 const $ = id => document.getElementById(id);
+let items = [], view = { page: 'home' };
+
+// The key is typed in once and stays on this phone. It is never part of this page.
+const API = 'https://script.google.com/macros/s/AKfycbwZ2Orzpl6OD-zf-aSOeZ4en3ApTIpdB2oxquxPIxx7sJU7Xif3DxwuC3Xoqn6bVN2l/exec';
+const KEY = 'hvzGearKey';
+const clean = k => String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const getKey = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
+async function send(fn, a) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 45000);
+  let r;
+  try { r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ key: getKey(), fn, args: a }), signal: stop.signal })).json(); }
+  catch (e) { throw new Error('No answer from the sheet. Check your signal.'); }
+  finally { clearTimeout(t); }
+  if (r.ok) return r.data;
+  if (r.code === 'key') { closeDlg(); keyPage('That key did not work. Check it and try again.'); }
+  throw new Error(r.error);
+}
+// One at a time and in order, so quick scans cannot overtake each other.
+let line = Promise.resolve(), waiting = 0;
+function call(fn, ...a) {
+  if (fn !== 'getItems') { waiting++; $('saving').hidden = false; }
+  const p = line.then(() => send(fn, a)).finally(() => { if (fn !== 'getItems' && !--waiting) $('saving').hidden = true; });
+  line = p.catch(() => {}); return p;
+}
+addEventListener('beforeunload', e => { if (waiting) e.preventDefault(); });
+
+function keyPage(note) {
+  $('bar').hidden = true;
+  const inp = el('input', { autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, placeholder: 'XXXX-XXXX-XXXX-XXXX-XXXX' });
+  const form = el('form', {}, el('label', {}, 'Phone key', inp), el('div', { className: 'acts' }, el('button', { className: 'main', textContent: 'Open my gear' })),
+    el('p', { role: 'status', style: 'margin-top:14px;font-weight:600', textContent: note || '' }));
+  form.onsubmit = e => { e.preventDefault(); const k = clean(inp.value); if (!k) return; try { localStorage.setItem(KEY, k); } catch (x) {} load(); };
+  $('app').replaceChildren(el('h1', { textContent: 'HVZ Gear' }), el('p', { className: 'dim', textContent: 'Enter your key once. This phone will remember it.' }), form);
+}
+function el(tag, props, ...kids) {
+  const e = Object.assign(document.createElement(tag), props || {});
+  e.append(...kids.filter(k => k != null)); return e;
+}
+const find = s => items.find(i => i.serial === s);
+const inKit = k => items.filter(i => i.kit === k && i.type !== 'Bag' && i.status !== 'Retired');
+const label = i => i.serial + ' ' + i.name;
+// Only real gear codes count, so a link that happens to end in digits is ignored.
+const parse = t => { const m = /^(?:HVZ-)?(\d{4})$/i.exec(String(t).trim()); return m && m[1]; };
+const go = v => { view = v; draw(); scrollTo(0, 0); };
+const fail = e => alert('That did not save: ' + e.message);
+
+async function load() {
+  if (!getKey()) return keyPage();
+  $('app').replaceChildren(el('p', { className: 'dim', textContent: 'Loading your gear…' }));
+  try { items = await call('getItems'); $('bar').hidden = false; draw(); }
+  catch (e) { if ($('bar').hidden && !items.length && document.querySelector('form')) return; $('app').replaceChildren(el('p', { textContent: 'Could not load the sheet. ' + e.message }), el('button', { textContent: 'Try again', onclick: load })); }
+}
+
+async function pack(i, on) {
+  const was = i.packed; i.packed = on; draw();
+  try { await call('setPacked', i.serial, on); }
+  catch (e) { i.packed = was; draw(); say(label(i) + ' did not save. Try again.', false); if (!$('dlg').open) fail(e); }
+}
+
+function draw() {
+  const a = $('app');
+  a.replaceChildren(...(view.page === 'kit' ? kitPage() : view.page === 'item' ? itemPage() : view.page === 'add' ? addPage() : homePage()));
+}
+const back = v => el('button', { textContent: '‹ Back', onclick: () => go(v) });
+
+function homePage() {
+  const bags = items.filter(i => i.type === 'Bag' && i.status !== 'Retired');
+  const loose = items.filter(i => i.type !== 'Bag' && i.status !== 'Retired' && !find(i.kit));
+  return [el('h1', { textContent: 'HVZ Gear' }), el('p', { className: 'dim', textContent: 'Pick a bag, or scan its label.' }),
+    ...bags.map(b => {
+      const l = inKit(b.serial);
+      return el('button', { className: 'row', onclick: () => go({ page: 'kit', s: b.serial }) },
+        el('span', { className: 'num', textContent: b.serial }), el('span', { textContent: b.name }),
+        el('span', { className: 'dim', textContent: l.filter(i => i.packed).length + ' of ' + l.length }));
+    }),
+    loose.length ? el('p', { className: 'dim', style: 'margin-top:20px', textContent: 'Not in a bag' }) : null,
+    ...loose.map(i => el('button', { className: 'row', onclick: () => go({ page: 'item', s: i.serial }) },
+      el('span', { className: 'num', textContent: i.serial }), el('span', { textContent: i.name }))),
+    el('div', { className: 'acts' }, el('button', { textContent: 'Add gear', onclick: () => go({ page: 'add', kit: '' }) }))
+  ].filter(Boolean);
+}
+
+function kitPage() {
+  const b = find(view.s), list = inKit(b.serial), left = list.filter(i => !i.packed);
+  return [back({ page: 'home' }), el('h1', { textContent: b.name, style: 'margin-top:12px' }), el('p', { className: 'dim', textContent: 'HVZ-' + b.serial }),
+    el('div', { className: 'sum' + (list.length && !left.length ? ' done' : ''),
+      textContent: !list.length ? 'Nothing in this bag yet' : left.length ? left.length + ' of ' + list.length + ' missing' : 'All ' + list.length + ' packed' }),
+    ...[...left, ...list.filter(i => i.packed)].map(i => el('div', { style: 'display:flex;gap:8px' },
+      el('button', { className: 'row' + (i.packed ? ' on' : ''), ariaPressed: String(i.packed), onclick: () => pack(i, !i.packed) },
+        el('span', { className: 'box', textContent: i.packed ? '✓' : '' }),
+        el('span', {}, el('span', { textContent: i.name + (Number(i.qty) > 1 ? ' × ' + i.qty : '') }),
+          i.status !== 'OK' ? el('div', { className: 'tag', textContent: i.status + (i.status === 'Loaned' && i.loanedTo ? ' to ' + i.loanedTo : '') }) : null),
+        el('span', { className: 'num', textContent: i.serial })),
+      el('button', { textContent: '⋯', ariaLabel: 'Details for ' + i.name, style: 'margin-top:8px', onclick: () => go({ page: 'item', s: i.serial }) }))),
+    el('div', { className: 'acts' },
+      el('button', { textContent: 'Add to this bag', onclick: () => go({ page: 'add', kit: b.serial }) }),
+      list.some(i => i.packed) ? el('button', { textContent: 'Reset for next shoot', onclick: async () => {
+        if (!confirm('Uncheck everything in ' + b.name + '?')) return;
+        try { await call('resetKit', b.serial); list.forEach(i => { i.packed = false; }); draw(); } catch (e) { fail(e); }
+      } }) : null)];
+}
+
+function itemPage() {
+  const i = find(view.s), k = find(i.kit);
+  const sel = el('select', {}, ...['OK', 'Loaned', 'Broken', 'Lost', 'Retired'].map(s => el('option', { textContent: s, selected: s === i.status })));
+  sel.onchange = async () => { const was = i.status; i.status = sel.value; try { await call('setStatus', i.serial, sel.value); } catch (e) { i.status = was; draw(); fail(e); } };
+  return [back(k ? { page: 'kit', s: k.serial } : { page: 'home' }), el('h1', { textContent: i.name, style: 'margin-top:12px' }),
+    el('p', { className: 'dim', textContent: 'HVZ-' + i.serial }),
+    k ? el('button', { className: 'row', onclick: () => go({ page: 'kit', s: k.serial }) }, el('span', { textContent: 'Goes in' }), el('span', { className: 'num', textContent: k.name })) : el('p', { textContent: 'Not in a bag', style: 'margin-top:12px' }),
+    i.notes ? el('p', { textContent: i.notes, style: 'margin-top:12px' }) : null, el('label', {}, 'Status', sel)].filter(Boolean);
+}
+
+function addPage() {
+  const name = el('input', { autocomplete: 'off', required: true });
+  const type = el('select', {}, ...['Item', 'Consumable', 'Bag'].map(t => el('option', { textContent: t })));
+  const kit = el('select', {}, el('option', { value: '', textContent: 'No bag' }),
+    ...items.filter(i => i.type === 'Bag' && i.status !== 'Retired').map(b => el('option', { value: b.serial, textContent: b.name, selected: b.serial === view.kit })));
+  const qty = el('input', { type: 'number', min: 1, value: 1, inputMode: 'numeric' });
+  const kitL = el('label', {}, 'Bag', kit), qtyL = el('label', { hidden: true }, 'How many', qty), note = el('p', { role: 'status', style: 'margin-top:14px;font-weight:600' });
+  type.onchange = () => { kitL.hidden = type.value === 'Bag'; qtyL.hidden = type.value !== 'Consumable'; };
+  const save = el('button', { className: 'main', textContent: 'Save' });
+  const form = el('form', {}, el('label', {}, 'Name', name), el('label', {}, 'Type', type), kitL, qtyL, el('div', { className: 'acts' }, save), note);
+  form.onsubmit = async e => {
+    e.preventDefault(); if (!name.value.trim()) return;
+    save.disabled = true; note.textContent = 'Saving…';
+    const o = { name: name.value.trim(), type: type.value, kit: type.value === 'Bag' ? '' : kit.value, qty: type.value === 'Consumable' ? qty.value : 1 };
+    try {
+      const serial = await call('addItem', o);
+      items.push({ ...o, qty: String(o.qty), serial, status: 'OK', packed: false, loanedTo: '', notes: '' });
+      note.textContent = o.name + ' is number ' + serial; name.value = ''; name.focus();
+    } catch (x) { note.textContent = 'That did not save: ' + x.message; }
+    save.disabled = false;
+  };
+  return [back(view.kit ? { page: 'kit', s: view.kit } : { page: 'home' }), el('h1', { textContent: 'Add gear', style: 'margin-top:12px' }), form];
+}
+
+/* ---- scan and keypad: both end up in handle() ---- */
+let stream = null, typed = '', lastCode = '', lastAt = 0, opening = 0;
 const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
-let stream = null, last = '', lastAt = 0, count = 0;
-const say = (t, good) => { $('msg').textContent = t; $('msg').className = good ? 'good' : ''; };
+function say(t, good) { $('msg').textContent = t; $('msg').className = good === true ? 'good' : good === false ? 'warn' : ''; }
 
-$('start').onclick = async () => {
-  if (typeof jsQR !== 'function') return say('The scanner did not load. Check your signal and refresh.');
-  if (!navigator.mediaDevices) return say('This browser does not offer a live camera here.');
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } });
-    $('vid').srcObject = stream; await $('vid').play();
-    $('start').hidden = true; say('Point the camera at a label.'); tick();
-  } catch (e) { say('The camera did not start: ' + e.name); }
-};
-
-// Reads only the middle of the picture, at close to full detail, so small codes stay sharp.
-function tick() {
-  const v = $('vid'), side = Math.round(Math.min(v.videoWidth, v.videoHeight) * 0.7);
-  if (side) {
-    const n = cv.width = cv.height = Math.min(side, 720);
-    cx.drawImage(v, (v.videoWidth - side) / 2, (v.videoHeight - side) / 2, side, side, 0, 0, n, n);
-    const r = jsQR(cx.getImageData(0, 0, n, n).data, n, n);
-    if (r && r.data) got(r.data.trim());
-  }
-  setTimeout(tick, 120);
-}
-
-function got(text) {
-  const now = Date.now(), repeat = text === last && now - lastAt < 2000;
-  last = text; lastAt = now;
-  if (repeat) return;
-  const m = /^HVZ-(\d{4})$/i.exec(text);
-  if (!m) return say('That is a code, but not a gear label.');
-  count++; say(m[1] + ' scanned', true);
-  $('stage').classList.add('hit'); setTimeout(() => $('stage').classList.remove('hit'), 500);
+function handle(serial) {
+  const i = find(serial);
+  if (!i) return say(serial + ' is not in your gear list.', false);
+  if (i.status === 'Retired') return say(label(i) + ' is retired.', false);
+  if (i.type === 'Bag') { go({ page: 'kit', s: serial }); return say(i.name + ' is open. Now scan or type what goes in it.', true); }
+  if (view.page !== 'kit') { go({ page: 'item', s: serial }); closeDlg(); return; }
+  if (i.kit !== view.s) { const k = find(i.kit); return say(label(i) + (k ? ' belongs in ' + k.name + '.' : ' is not assigned to a bag.'), false); }
+  if (i.packed) return say(label(i) + ' is already packed.', true);
+  pack(i, true);
+  const left = inKit(view.s).filter(x => !x.packed).length;
+  if (i.status !== 'OK') return say(label(i) + ' is packed, but marked ' + i.status + '.', false);
+  say(label(i) + ' packed. ' + (left ? left + ' to go.' : 'That is everything.'), true);
   if (navigator.vibrate) navigator.vibrate(60);
-  const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
-  a.textContent = count + '. ' + m[1]; b.textContent = new Date().toLocaleTimeString(); b.className = 'dim';
-  li.append(a, b); $('list').prepend(li);
 }
+function gotCode(text) {
+  if (text === lastCode && Date.now() - lastAt < 2500) { lastAt = Date.now(); return; }
+  lastCode = text; lastAt = Date.now();
+  $('stage').classList.add('hit'); setTimeout(() => $('stage').classList.remove('hit'), 500);
+  const s = parse(text); s ? handle(s) : say('That is not a gear code.', false);
+}
+function decode(src, w, h) {
+  const k = Math.min(1, 900 / Math.max(w, h)); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+  cx.drawImage(src, 0, 0, cv.width, cv.height);
+  const r = jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height); return r && r.data;
+}
+function decodeLive(v) {
+  const side = Math.round(Math.min(v.videoWidth, v.videoHeight) * 0.75), n = cv.width = cv.height = Math.min(side, 760);
+  cx.drawImage(v, (v.videoWidth - side) / 2, (v.videoHeight - side) / 2, side, side, 0, 0, n, n);
+  const r = jsQR(cx.getImageData(0, 0, n, n).data, n, n); return r && r.data;
+}
+function stopCam() { opening++; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+async function startCam() {
+  const me = ++opening; $('stage').hidden = false; $('photoWrap').hidden = true; say('Point the camera at a label.');
+  try {
+    if (typeof jsQR !== 'function') throw new Error('scanner not loaded');
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    if (me !== opening) return s.getTracks().forEach(t => t.stop());
+    stream = s; $('vid').srcObject = s; await $('vid').play(); tick();
+  } catch (e) {
+    if (me !== opening) return;
+    $('stage').hidden = true; $('photoWrap').hidden = typeof jsQR !== 'function';
+    say('Live camera is not available here. ' + (typeof jsQR === 'function' ? 'Take a photo of the code, or type the number.' : 'Type the number instead.'));
+  }
+}
+function tick() {
+  if (!stream) return;
+  const v = $('vid'); if (v.videoWidth) { const t = decodeLive(v); if (t) gotCode(t); }
+  setTimeout(tick, 150);
+}
+$('bPhoto').onclick = () => $('photo').click();
+$('photo').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const img = new Image(), u = URL.createObjectURL(f); img.src = u;
+  try { await img.decode(); const t = decode(img, img.naturalWidth, img.naturalHeight); lastCode = ''; t ? gotCode(t) : say('No code found. Move closer and try again.', false); }
+  catch (x) { say('Could not read that photo.', false); }
+  URL.revokeObjectURL(u);
+};
+function showDigits() { $('digits').textContent = typed.padEnd(4, '_'); }
+function key(k) {
+  if (k === '⌫') typed = typed.slice(0, -1); else if (k === 'Clear') typed = ''; else if (typed.length < 4) typed += k;
+  if (typed.length === 4) { const s = typed; typed = ''; showDigits(); handle(s); } else showDigits();
+}
+['1','2','3','4','5','6','7','8','9','Clear','0','⌫'].forEach(k => $('keys').append(el('button', { textContent: k, ariaLabel: k === '⌫' ? 'Delete last digit' : k, style: k === 'Clear' ? 'font-size:17px' : '', onclick: () => key(k) })));
+function openDlg(mode) {
+  if (!items.length) return;
+  if (!$('dlg').open) $('dlg').showModal();
+  $('cam').hidden = mode !== 'scan'; $('pad').hidden = mode === 'scan';
+  $('bSwap').textContent = mode === 'scan' ? 'Type number' : 'Scan code'; $('bSwap').onclick = () => openDlg(mode === 'scan' ? 'type' : 'scan');
+  stopCam(); typed = ''; lastCode = ''; showDigits();
+  mode === 'scan' ? startCam() : say('Type the 4 digits on the label.');
+}
+function closeDlg() { $('dlg').close(); }
+$('dlg').addEventListener('close', stopCam);
+$('dlg').addEventListener('keydown', e => { if ($('pad').hidden) return; if (/^\d$/.test(e.key)) key(e.key); else if (e.key === 'Backspace') key('⌫'); });
+$('bScan').onclick = () => openDlg('scan'); $('bType').onclick = () => openDlg('type'); $('bDone').onclick = closeDlg;
+load();
 </script>
 </body>
 </html>
