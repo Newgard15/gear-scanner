@@ -104,8 +104,11 @@ function el(tag, props, ...kids) {
 }
 const find = s => items.find(i => i.serial === s);
 const inKit = k => items.filter(i => i.kit === k && i.serial !== k && i.status !== 'Retired');
-const inside = k => inKit(k).filter(i => i.type === 'Bag').reduce((n, b) => n + inKit(b.serial).filter(i => !i.packed).length, 0);
-const bagNote = b => { const l = inKit(b.serial), n = l.filter(i => !i.packed).length; return !l.length ? 'Bag, nothing in it yet' : n ? 'Bag, ' + n + ' of ' + l.length + ' missing inside' : 'Bag, all ' + l.length + ' packed inside'; };
+// Bags and bins both hold things, and a bag can sit inside a bag or a bin.
+const holds = i => i.type === 'Bag' || i.type === 'Bin';
+const inner = (k, seen = [k]) => inKit(k).filter(i => holds(i) && !seen.includes(i.serial)).flatMap(b => (seen.push(b.serial), [b, ...inner(b.serial, seen)]));
+const inside = k => inner(k).reduce((n, b) => n + inKit(b.serial).filter(i => !i.packed).length, 0);
+const bagNote = b => { const n = inKit(b.serial).filter(i => !i.packed).length + inside(b.serial), all = inKit(b.serial).length; return b.type + (!all ? ', nothing in it yet' : n ? ', ' + n + ' missing inside' : ', everything packed inside'); };
 const label = i => i.serial + ' ' + i.name;
 // Only real gear codes count, so a link that happens to end in digits is ignored.
 const parse = t => { const m = /^(?:HVZ-)?(\d{4})$/i.exec(String(t).trim()); return m && m[1]; };
@@ -132,16 +135,16 @@ function draw() {
 const back = v => el('button', { textContent: '‹ Back', onclick: () => go(v) });
 
 function homePage() {
-  const bags = items.filter(i => i.type === 'Bag' && i.status !== 'Retired');
-  const loose = items.filter(i => i.type !== 'Bag' && i.status !== 'Retired' && !find(i.kit));
-  return [el('h1', { textContent: 'HVZ Gear' }), el('p', { className: 'dim', textContent: 'Pick a bag, or scan its label.' }),
-    ...bags.map(b => {
+  const boxes = t => items.filter(i => i.type === t && i.status !== 'Retired'), bins = boxes('Bin'), bags = boxes('Bag');
+  const loose = items.filter(i => !holds(i) && i.status !== 'Retired' && !find(i.kit));
+  return [el('h1', { textContent: 'HVZ Gear' }), el('p', { className: 'dim', textContent: 'Pick a bin or bag, or scan its label.' }),
+    ...[bins, bags].flatMap((g, n) => !g.length ? [] : [el('p', { className: 'dim', style: 'margin-top:20px', textContent: n ? 'Bags' : 'Bins' }), ...g.map(b => {
       const l = inKit(b.serial);
       return el('button', { className: 'row', onclick: () => go({ page: 'kit', s: b.serial }) },
         el('span', { className: 'num', textContent: b.serial }), el('span', { textContent: b.name }),
         el('span', { className: 'dim', textContent: l.filter(i => i.packed).length + ' of ' + l.length }));
-    }),
-    loose.length ? el('p', { className: 'dim', style: 'margin-top:20px', textContent: 'Not in a bag' }) : null,
+    })]),
+    loose.length ? el('p', { className: 'dim', style: 'margin-top:20px', textContent: 'Not in a bag or bin' }) : null,
     ...loose.map(i => el('button', { className: 'row', onclick: () => go({ page: 'item', s: i.serial }) },
       el('span', { className: 'num', textContent: i.serial }), el('span', { textContent: i.name }))),
     el('div', { className: 'acts' }, el('button', { textContent: 'Add gear', onclick: () => go({ page: 'add', kit: '' }) }))
@@ -152,21 +155,21 @@ function kitPage() {
   const b = find(view.s), list = inKit(b.serial), left = list.filter(i => !i.packed), up = find(b.kit);
   return [back(up ? { page: 'kit', s: up.serial } : { page: 'home' }), el('h1', { textContent: b.name, style: 'margin-top:12px' }), el('p', { className: 'dim', textContent: 'HVZ-' + b.serial }),
     el('div', { className: 'sum' + (list.length && !left.length && !inside(b.serial) ? ' done' : ''),
-      textContent: !list.length ? 'Nothing in this bag yet' : left.length ? left.length + ' of ' + list.length + ' missing' : inside(b.serial) ? inside(b.serial) + ' still missing from a bag inside' : 'All ' + list.length + ' packed' }),
+      textContent: !list.length ? 'Nothing in this ' + b.type.toLowerCase() + ' yet' : left.length ? left.length + ' of ' + list.length + ' missing' : inside(b.serial) ? inside(b.serial) + ' still missing from a bag inside' : 'All ' + list.length + ' packed' }),
     ...[...left, ...list.filter(i => i.packed)].map(i => el('div', { style: 'display:flex;gap:8px' },
       el('button', { className: 'row' + (i.packed ? ' on' : ''), ariaPressed: String(i.packed), onclick: () => pack(i, !i.packed) },
         el('span', { className: 'box', textContent: i.packed ? '✓' : '' }),
         el('span', {}, el('span', { textContent: i.name + (Number(i.qty) > 1 ? ' × ' + i.qty : '') }),
-          i.type === 'Bag' ? el('div', { className: 'tag', textContent: bagNote(i) }) : null,
+          holds(i) ? el('div', { className: 'tag', textContent: bagNote(i) }) : null,
           i.status !== 'OK' ? el('div', { className: 'tag', textContent: i.status + (i.status === 'Loaned' && i.loanedTo ? ' to ' + i.loanedTo : '') }) : null),
         el('span', { className: 'num', textContent: i.serial })),
-      el('button', { textContent: '⋯', ariaLabel: (i.type === 'Bag' ? 'Open ' : 'Details for ') + i.name, style: 'margin-top:8px', onclick: () => go({ page: i.type === 'Bag' ? 'kit' : 'item', s: i.serial }) }))),
+      el('button', { textContent: '⋯', ariaLabel: (holds(i) ? 'Open ' : 'Details for ') + i.name, style: 'margin-top:8px', onclick: () => go({ page: holds(i) ? 'kit' : 'item', s: i.serial }) }))),
     el('div', { className: 'acts' },
-      el('button', { textContent: 'Add to this bag', onclick: () => go({ page: 'add', kit: b.serial }) }),
+      el('button', { textContent: 'Add to this ' + b.type.toLowerCase(), onclick: () => go({ page: 'add', kit: b.serial }) }),
       list.some(i => i.packed) ? el('button', { textContent: 'Reset for next shoot', onclick: async () => {
-        const inner = list.filter(i => i.type === 'Bag');
-        if (!confirm('Uncheck everything in ' + b.name + (inner.length ? ', and in the bags inside it' : '') + '?')) return;
-        try { for (const k of [b, ...inner]) { await call('resetKit', k.serial); inKit(k.serial).forEach(i => { i.packed = false; }); } draw(); } catch (e) { fail(e); }
+        const deep = inner(b.serial);
+        if (!confirm('Uncheck everything in ' + b.name + (deep.length ? ', and in the bags inside it' : '') + '?')) return;
+        try { for (const k of [b, ...deep]) { await call('resetKit', k.serial); inKit(k.serial).forEach(i => { i.packed = false; }); } draw(); } catch (e) { fail(e); }
       } }) : null)];
 }
 
@@ -176,24 +179,23 @@ function itemPage() {
   sel.onchange = async () => { const was = i.status; i.status = sel.value; try { await call('setStatus', i.serial, sel.value); } catch (e) { i.status = was; draw(); fail(e); } };
   return [back(k ? { page: 'kit', s: k.serial } : { page: 'home' }), el('h1', { textContent: i.name, style: 'margin-top:12px' }),
     el('p', { className: 'dim', textContent: 'HVZ-' + i.serial }),
-    k ? el('button', { className: 'row', onclick: () => go({ page: 'kit', s: k.serial }) }, el('span', { textContent: 'Goes in' }), el('span', { className: 'num', textContent: k.name })) : el('p', { textContent: 'Not in a bag', style: 'margin-top:12px' }),
+    k ? el('button', { className: 'row', onclick: () => go({ page: 'kit', s: k.serial }) }, el('span', { textContent: 'Goes in' }), el('span', { className: 'num', textContent: k.name })) : el('p', { textContent: 'Not in a bag or bin', style: 'margin-top:12px' }),
     i.notes ? el('p', { textContent: i.notes, style: 'margin-top:12px' }) : null, el('label', {}, 'Status', sel)].filter(Boolean);
 }
 
 function addPage() {
   const name = el('input', { autocomplete: 'off', required: true });
-  const type = el('select', {}, ...['Item', 'Consumable', 'Bag'].map(t => el('option', { textContent: t })));
-  const kit = el('select', {}, el('option', { value: '', textContent: 'No bag' }),
-    ...items.filter(i => i.type === 'Bag' && i.status !== 'Retired').map(b => el('option', { value: b.serial, textContent: b.name, selected: b.serial === view.kit })));
-  const qty = el('input', { type: 'number', min: 1, value: 1, inputMode: 'numeric' });
-  const kitL = el('label', {}, 'Bag', kit), qtyL = el('label', { hidden: true }, 'How many', qty), note = el('p', { role: 'status', style: 'margin-top:14px;font-weight:600' });
-  type.onchange = () => { kitL.hidden = type.value === 'Bag'; qtyL.hidden = type.value !== 'Consumable'; };
+  const type = el('select', {}, ...['Item', 'Bag', 'Bin'].map(t => el('option', { textContent: t })));
+  const kit = el('select', {}, el('option', { value: '', textContent: 'None' }),
+    ...items.filter(i => holds(i) && i.status !== 'Retired').map(b => el('option', { value: b.serial, textContent: b.name + ' (' + b.type.toLowerCase() + ')', selected: b.serial === view.kit })));
+  const kitL = el('label', {}, 'Goes in', kit), note = el('p', { role: 'status', style: 'margin-top:14px;font-weight:600' });
+  type.onchange = () => { kitL.hidden = type.value === 'Bin'; };
   const save = el('button', { className: 'main', textContent: 'Save' });
-  const form = el('form', {}, el('label', {}, 'Name', name), el('label', {}, 'Type', type), kitL, qtyL, el('div', { className: 'acts' }, save), note);
+  const form = el('form', {}, el('label', {}, 'Name', name), el('label', {}, 'Type', type), kitL, el('div', { className: 'acts' }, save), note);
   form.onsubmit = async e => {
     e.preventDefault(); if (!name.value.trim()) return;
     save.disabled = true; note.textContent = 'Saving…';
-    const o = { name: name.value.trim(), type: type.value, kit: type.value === 'Bag' ? '' : kit.value, qty: type.value === 'Consumable' ? qty.value : 1 };
+    const o = { name: name.value.trim(), type: type.value, kit: type.value === 'Bin' ? '' : kit.value, qty: 1 };
     try {
       const serial = await call('addItem', o);
       items.push({ ...o, qty: String(o.qty), serial, status: 'OK', packed: false, loanedTo: '', notes: '' });
@@ -213,14 +215,14 @@ function handle(serial) {
   const i = find(serial);
   if (!i) return say(serial + ' is not in your gear list.', false);
   if (i.status === 'Retired') return say(label(i) + ' is retired.', false);
-  // With a bag open, scanning a bag that belongs in it packs it. Scanning it again opens it.
-  if (i.type === 'Bag' && !(view.page === 'kit' && i.kit === view.s && !i.packed)) { go({ page: 'kit', s: serial }); return say(i.name + ' is open. Now scan or type what goes in it.', true); }
+  // With a bag or bin open, scanning a bag that belongs in it packs it. Scanning it again opens it.
+  if (holds(i) && !(view.page === 'kit' && i.kit === view.s && !i.packed)) { go({ page: 'kit', s: serial }); return say(i.name + ' is open. Now scan or type what goes in it.', true); }
   if (view.page !== 'kit') { go({ page: 'item', s: serial }); closeDlg(); return; }
-  if (i.kit !== view.s) { const k = find(i.kit); return say(label(i) + (k ? ' belongs in ' + k.name + '.' : ' is not assigned to a bag.'), false); }
+  if (i.kit !== view.s) { const k = find(i.kit); return say(label(i) + (k ? ' belongs in ' + k.name + '.' : ' is not assigned to a bag or bin.'), false); }
   if (i.packed) return say(label(i) + ' is already packed.', true);
   pack(i, true);
   const left = inKit(view.s).filter(x => !x.packed).length;
-  if (i.type === 'Bag' && inKit(serial).some(x => !x.packed)) return say(label(i) + ' packed, but something inside it is still missing. Scan it again to open it.', false);
+  if (holds(i) && (inKit(serial).some(x => !x.packed) || inside(serial))) return say(label(i) + ' packed, but something inside it is still missing. Scan it again to open it.', false);
   if (i.status !== 'OK') return say(label(i) + ' is packed, but marked ' + i.status + '.', false);
   say(label(i) + ' packed. ' + (left ? left + ' to go.' : inside(view.s) ? 'A bag inside is still missing something.' : 'That is everything.'), true);
   if (navigator.vibrate) navigator.vibrate(60);
