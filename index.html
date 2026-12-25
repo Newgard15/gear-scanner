@@ -103,7 +103,9 @@ function el(tag, props, ...kids) {
   e.append(...kids.filter(k => k != null)); return e;
 }
 const find = s => items.find(i => i.serial === s);
-const inKit = k => items.filter(i => i.kit === k && i.type !== 'Bag' && i.status !== 'Retired');
+const inKit = k => items.filter(i => i.kit === k && i.serial !== k && i.status !== 'Retired');
+const inside = k => inKit(k).filter(i => i.type === 'Bag').reduce((n, b) => n + inKit(b.serial).filter(i => !i.packed).length, 0);
+const bagNote = b => { const l = inKit(b.serial), n = l.filter(i => !i.packed).length; return !l.length ? 'Bag, nothing in it yet' : n ? 'Bag, ' + n + ' of ' + l.length + ' missing inside' : 'Bag, all ' + l.length + ' packed inside'; };
 const label = i => i.serial + ' ' + i.name;
 // Only real gear codes count, so a link that happens to end in digits is ignored.
 const parse = t => { const m = /^(?:HVZ-)?(\d{4})$/i.exec(String(t).trim()); return m && m[1]; };
@@ -147,22 +149,24 @@ function homePage() {
 }
 
 function kitPage() {
-  const b = find(view.s), list = inKit(b.serial), left = list.filter(i => !i.packed);
-  return [back({ page: 'home' }), el('h1', { textContent: b.name, style: 'margin-top:12px' }), el('p', { className: 'dim', textContent: 'HVZ-' + b.serial }),
-    el('div', { className: 'sum' + (list.length && !left.length ? ' done' : ''),
-      textContent: !list.length ? 'Nothing in this bag yet' : left.length ? left.length + ' of ' + list.length + ' missing' : 'All ' + list.length + ' packed' }),
+  const b = find(view.s), list = inKit(b.serial), left = list.filter(i => !i.packed), up = find(b.kit);
+  return [back(up ? { page: 'kit', s: up.serial } : { page: 'home' }), el('h1', { textContent: b.name, style: 'margin-top:12px' }), el('p', { className: 'dim', textContent: 'HVZ-' + b.serial }),
+    el('div', { className: 'sum' + (list.length && !left.length && !inside(b.serial) ? ' done' : ''),
+      textContent: !list.length ? 'Nothing in this bag yet' : left.length ? left.length + ' of ' + list.length + ' missing' : inside(b.serial) ? inside(b.serial) + ' still missing from a bag inside' : 'All ' + list.length + ' packed' }),
     ...[...left, ...list.filter(i => i.packed)].map(i => el('div', { style: 'display:flex;gap:8px' },
       el('button', { className: 'row' + (i.packed ? ' on' : ''), ariaPressed: String(i.packed), onclick: () => pack(i, !i.packed) },
         el('span', { className: 'box', textContent: i.packed ? '✓' : '' }),
         el('span', {}, el('span', { textContent: i.name + (Number(i.qty) > 1 ? ' × ' + i.qty : '') }),
+          i.type === 'Bag' ? el('div', { className: 'tag', textContent: bagNote(i) }) : null,
           i.status !== 'OK' ? el('div', { className: 'tag', textContent: i.status + (i.status === 'Loaned' && i.loanedTo ? ' to ' + i.loanedTo : '') }) : null),
         el('span', { className: 'num', textContent: i.serial })),
-      el('button', { textContent: '⋯', ariaLabel: 'Details for ' + i.name, style: 'margin-top:8px', onclick: () => go({ page: 'item', s: i.serial }) }))),
+      el('button', { textContent: '⋯', ariaLabel: (i.type === 'Bag' ? 'Open ' : 'Details for ') + i.name, style: 'margin-top:8px', onclick: () => go({ page: i.type === 'Bag' ? 'kit' : 'item', s: i.serial }) }))),
     el('div', { className: 'acts' },
       el('button', { textContent: 'Add to this bag', onclick: () => go({ page: 'add', kit: b.serial }) }),
       list.some(i => i.packed) ? el('button', { textContent: 'Reset for next shoot', onclick: async () => {
-        if (!confirm('Uncheck everything in ' + b.name + '?')) return;
-        try { await call('resetKit', b.serial); list.forEach(i => { i.packed = false; }); draw(); } catch (e) { fail(e); }
+        const inner = list.filter(i => i.type === 'Bag');
+        if (!confirm('Uncheck everything in ' + b.name + (inner.length ? ', and in the bags inside it' : '') + '?')) return;
+        try { for (const k of [b, ...inner]) { await call('resetKit', k.serial); inKit(k.serial).forEach(i => { i.packed = false; }); } draw(); } catch (e) { fail(e); }
       } }) : null)];
 }
 
@@ -209,14 +213,16 @@ function handle(serial) {
   const i = find(serial);
   if (!i) return say(serial + ' is not in your gear list.', false);
   if (i.status === 'Retired') return say(label(i) + ' is retired.', false);
-  if (i.type === 'Bag') { go({ page: 'kit', s: serial }); return say(i.name + ' is open. Now scan or type what goes in it.', true); }
+  // With a bag open, scanning a bag that belongs in it packs it. Scanning it again opens it.
+  if (i.type === 'Bag' && !(view.page === 'kit' && i.kit === view.s && !i.packed)) { go({ page: 'kit', s: serial }); return say(i.name + ' is open. Now scan or type what goes in it.', true); }
   if (view.page !== 'kit') { go({ page: 'item', s: serial }); closeDlg(); return; }
   if (i.kit !== view.s) { const k = find(i.kit); return say(label(i) + (k ? ' belongs in ' + k.name + '.' : ' is not assigned to a bag.'), false); }
   if (i.packed) return say(label(i) + ' is already packed.', true);
   pack(i, true);
   const left = inKit(view.s).filter(x => !x.packed).length;
+  if (i.type === 'Bag' && inKit(serial).some(x => !x.packed)) return say(label(i) + ' packed, but something inside it is still missing. Scan it again to open it.', false);
   if (i.status !== 'OK') return say(label(i) + ' is packed, but marked ' + i.status + '.', false);
-  say(label(i) + ' packed. ' + (left ? left + ' to go.' : 'That is everything.'), true);
+  say(label(i) + ' packed. ' + (left ? left + ' to go.' : inside(view.s) ? 'A bag inside is still missing something.' : 'That is everything.'), true);
   if (navigator.vibrate) navigator.vibrate(60);
 }
 function gotCode(text) {
