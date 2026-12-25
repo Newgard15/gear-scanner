@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Scanner test</title>
+<style>
+:root{--bg:#f4f4f1;--card:#fff;--ink:#161616;--dim:#63635e;--line:#d9d9d3;--ok:#17713c;--okbg:#e2f2e7}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--card:#20201e;--ink:#f3f3ee;--dim:#a5a59d;--line:#3a3a36;--ok:#74d199;--okbg:#1b3425}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px}
+h1{font-size:24px;margin:0 0 12px}
+#stage{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#000}
+video{width:100%;height:100%;object-fit:cover;display:block}
+#aim{position:absolute;inset:20%;border:3px solid #fffc;border-radius:12px;pointer-events:none}
+#stage.hit #aim{border-color:#3ddc84}
+button{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font:inherit;font-weight:600}
+#msg{margin:12px 0;padding:14px;border-radius:10px;background:var(--card);font-weight:600}
+#msg.good{background:var(--okbg);color:var(--ok)}
+ol{margin:0;padding:0;list-style:none}
+li{display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.dim{color:var(--dim)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Scanner test</h1>
+<div id="stage"><video id="vid" playsinline muted></video><div id="aim"></div></div>
+<button id="start">Start camera</button>
+<p id="msg" role="status">Tap Start camera, then allow the camera.</p>
+<ol id="list"></ol>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+// Camera test only. Nothing is saved or sent anywhere.
+const $ = id => document.getElementById(id);
+const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+let stream = null, last = '', lastAt = 0, count = 0;
+const say = (t, good) => { $('msg').textContent = t; $('msg').className = good ? 'good' : ''; };
+
+$('start').onclick = async () => {
+  if (typeof jsQR !== 'function') return say('The scanner did not load. Check your signal and refresh.');
+  if (!navigator.mediaDevices) return say('This browser does not offer a live camera here.');
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    $('vid').srcObject = stream; await $('vid').play();
+    $('start').hidden = true; say('Point the camera at a label.'); tick();
+  } catch (e) { say('The camera did not start: ' + e.name); }
+};
+
+// Reads only the middle of the picture, at close to full detail, so small codes stay sharp.
+function tick() {
+  const v = $('vid'), side = Math.round(Math.min(v.videoWidth, v.videoHeight) * 0.7);
+  if (side) {
+    const n = cv.width = cv.height = Math.min(side, 720);
+    cx.drawImage(v, (v.videoWidth - side) / 2, (v.videoHeight - side) / 2, side, side, 0, 0, n, n);
+    const r = jsQR(cx.getImageData(0, 0, n, n).data, n, n);
+    if (r && r.data) got(r.data.trim());
+  }
+  setTimeout(tick, 120);
+}
+
+function got(text) {
+  const now = Date.now(), repeat = text === last && now - lastAt < 2000;
+  last = text; lastAt = now;
+  if (repeat) return;
+  const m = /^HVZ-(\d{4})$/i.exec(text);
+  if (!m) return say('That is a code, but not a gear label.');
+  count++; say(m[1] + ' scanned', true);
+  $('stage').classList.add('hit'); setTimeout(() => $('stage').classList.remove('hit'), 500);
+  if (navigator.vibrate) navigator.vibrate(60);
+  const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
+  a.textContent = count + '. ' + m[1]; b.textContent = new Date().toLocaleTimeString(); b.className = 'dim';
+  li.append(a, b); $('list').prepend(li);
+}
+</script>
+</body>
+</html>
