@@ -2,70 +2,113 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1A17" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-title" content="HVZ Gear">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/jsqr@1.4.0/; style-src 'unsafe-inline'; img-src blob: data:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <title>HVZ Gear</title>
 <style>
-:root{--bg:#f4f4f1;--card:#fff;--ink:#161616;--dim:#63635e;--line:#d9d9d3;--ok:#17713c;--okbg:#e2f2e7;--bad:#ab2a1c;--badbg:#fbe7e3}
-@media(prefers-color-scheme:dark){:root{--bg:#141413;--card:#20201e;--ink:#f3f3ee;--dim:#a5a59d;--line:#3a3a36;--ok:#74d199;--okbg:#1b3425;--bad:#ff9c8c;--badbg:#42201a}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,system-ui,sans-serif}
-main{max-width:560px;margin:auto;padding:16px 16px 120px}
-h1{font-size:26px;margin:4px 0 2px}
-p{margin:0}.dim{color:var(--dim);font-size:15px}
-button,input,select{font:inherit;color:inherit}
-button{min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 16px;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
-.main{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
-.row{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin-top:8px;padding:8px 14px;text-align:left}
-.row>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
-.num{font-variant-numeric:tabular-nums;font-weight:700}
-.box{width:28px;height:28px;border:2px solid var(--dim);border-radius:7px;flex:none;display:grid;place-items:center;font-weight:700}
-.on{background:var(--okbg)}.on .box{border-color:var(--ok);color:var(--ok)}
-.tag{color:var(--bad);font-weight:600;font-size:14px}
-.sum{margin:14px 0 6px;padding:12px 14px;border-radius:10px;background:var(--badbg);color:var(--bad);font-weight:600}
-.sum.done{background:var(--okbg);color:var(--ok)}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
-.bar div{max-width:528px;margin:auto;display:flex;gap:10px}.bar button{flex:1}
-.acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-label{display:block;margin-top:14px;font-size:15px;color:var(--dim)}
-input,select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
-dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(94vw,420px);padding:16px}
-dialog::backdrop{background:#000a}
-#msg{min-height:50px;margin:10px 0;padding:12px;border-radius:10px;font-weight:600;background:var(--card)}
-.good{background:var(--okbg)!important;color:var(--ok)}.warn{background:var(--badbg)!important;color:var(--bad)}
-video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#000;display:block}
-#stage{position:relative}#aim{position:absolute;inset:15%;border:3px solid #fffc;border-radius:12px;pointer-events:none}#stage.hit #aim{border-color:#3ddc84}
-#saving{position:fixed;top:10px;right:12px;padding:4px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px}
-#digits{font-size:44px;font-weight:700;letter-spacing:.25em;text-align:center;font-variant-numeric:tabular-nums;padding-left:.25em}
-.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.keys button{min-height:60px;font-size:24px}
+:root{color-scheme:light dark;--bg:#F6F4EF;--card:#fff;--ink:#22201C;--dim:#645E54;--line:#DDD8CC;--tile:#E4DCCB;--ok:#0F6E56;--warn:#993C1D;--kb:0px}
+@media(prefers-color-scheme:dark){:root{--bg:#1B1A17;--card:#292722;--ink:#F1EDE4;--dim:#B5AE9F;--line:#45423B;--tile:#3A362D;--ok:#5DCAA5;--warn:#F0997B}}
+*{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+#app{height:100vh;height:100dvh;max-width:480px;margin:auto;display:flex;flex-direction:column}
+@media(min-width:481px){#app{border-inline:1px solid var(--line)}}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px max(16px,env(safe-area-inset-right)) 52px max(16px,env(safe-area-inset-left))}
+main:focus{outline:0}
+h1{font-size:26px;font-weight:600;line-height:1.15;margin:0;overflow-wrap:anywhere}
+h2{font-size:17px;font-weight:600;margin:22px 0 8px}
+p{margin:6px 0;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;text-align:left;cursor:pointer;touch-action:manipulation}
+button:active{opacity:.65}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}.gr{flex:1;overflow-wrap:anywhere}
+.dim{color:var(--dim)}.sm{font-size:14px}.ok{color:var(--ok)}.warn{color:var(--warn)}.num{font-variant-numeric:tabular-nums;font-size:14px;color:var(--dim);flex:none}
+.card{display:block;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0;overflow-wrap:anywhere}
+.card.row{display:flex}.card.miss{border-color:var(--warn)}.card:disabled{opacity:.55}
+.bar{display:block;height:7px;border-radius:4px;background:var(--tile);margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.grid .card{margin:0}
+.pic{background:var(--tile);border-radius:9px;height:64px;display:grid;place-items:center;margin-bottom:8px}.pic svg{width:30px;height:30px}
+.pic.big{width:100%;height:150px;border-radius:12px;color:var(--dim);text-align:center;margin-bottom:12px;position:relative;overflow:hidden}
+.pic.has{height:220px}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pic .pill{position:absolute;right:8px;bottom:8px;background:var(--card);color:var(--ink)}
+.pill{background:var(--tile);border-radius:9px;padding:6px 13px;min-height:44px;display:inline-flex;align-items:center;gap:6px;flex:none;max-width:100%}
+.main,.alt{display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;width:100%;min-height:48px;padding:8px 14px;border-radius:12px;margin-top:12px;font-weight:600;color:inherit;text-decoration:none}
+.main{background:var(--ink);color:var(--bg)}.alt{border:1px solid var(--line);background:var(--card)}.main:disabled{opacity:.4}
+.stick{position:sticky;bottom:0;z-index:1}
+.link{text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+.tick{width:44px;height:44px;margin:-8px -4px -8px -8px;display:grid;place-items:center;flex:none}
+.tick b{width:26px;height:26px;border-radius:8px;border:2px solid var(--dim);display:grid;place-items:center}
+.tick.y b{background:var(--ok);border-color:var(--ok);color:var(--bg)}.tick b svg{width:18px;height:18px;stroke-width:3}.tick:not(.y) b svg{display:none}
+input,select,textarea{display:block;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background-color:var(--card);padding:11px 14px;font-size:16px;margin:0;-webkit-appearance:none;appearance:none}
+textarea{resize:vertical}
+label{display:block;margin-top:14px;font-size:14px;color:var(--dim)}label input,label select,label textarea{margin-top:5px;color:var(--ink)}
+select{padding-right:34px;background-repeat:no-repeat;background-position:right 12px center;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23888070' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E")}
+dl{margin:12px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;align-items:center}dt{color:var(--dim)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
+dd select{width:auto;margin-left:auto;min-height:40px;padding:6px 32px 6px 12px}
+nav{flex:none;display:grid;grid-template-columns:1fr 92px 1fr;height:calc(76px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--card);border-top:1px solid var(--line);position:relative;z-index:2}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--dim)}
+nav .on{color:var(--ok);font-weight:600}
+nav .scan{width:80px;height:80px;border-radius:50%;background:var(--ink);color:var(--bg);border:5px solid var(--bg);margin:-28px auto 0;font-weight:600}
+nav .scan:active{opacity:1}nav .scan svg{width:28px;height:28px}
+.back{min-height:44px;display:inline-flex;align-items:center;gap:4px;color:var(--dim);margin:-10px 0 2px -6px;padding-right:12px}
+dialog{border:0;padding:0;margin:auto auto var(--kb);width:100%;max-width:480px;max-height:92vh;max-height:calc(94dvh - var(--kb));border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0009}
+#sheet{padding:18px 16px calc(22px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain}
+#stage{position:relative;margin-top:12px;border-radius:14px;overflow:hidden;background:#000}
+video{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+#aim{position:absolute;inset:0;margin:auto;height:80%;aspect-ratio:1;border:3px solid #fffc;border-radius:14px;pointer-events:none}#stage.hit #aim{border-color:#5DCAA5}
+#said .card{margin:10px 0 0;min-height:66px}
+#code{font-size:22px;letter-spacing:.2em;font-variant-numeric:tabular-nums}
+#saving{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:14px;z-index:6}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(122px + env(safe-area-inset-bottom,0px));width:calc(100% - 32px);max-width:448px;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 14px;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:5;overflow-wrap:anywhere}
+#toast button{font-weight:700;min-height:44px;padding:0 6px;text-decoration:underline;flex:none}
 </style>
 </head>
 <body>
-<main id="app"><p class="dim">Loading your gear…</p></main>
+<div id="app">
+  <main id="main" tabindex="-1"><p class="dim">Loading your gear…</p></main>
+  <nav id="nav" aria-label="Main" hidden><button data-a="tab" data-v="browse" id="nb"></button><button class="scan" data-a="scan" id="ns"></button><button data-a="tab" data-v="pack" id="np"></button></nav>
+</div>
+<dialog id="dlg" aria-label="Panel"><div id="sheet"></div></dialog>
+<div id="toast" role="status" hidden></div>
 <div id="saving" role="status" hidden>Saving…</div>
-<div class="bar" id="bar"><div><button class="main" id="bScan">Scan code</button><button id="bType">Type number</button></div></div>
-
-<dialog id="dlg" aria-label="Find gear">
-  <div id="cam"><div id="stage"><video id="vid" playsinline muted></video><div id="aim"></div></div>
-    <div id="photoWrap" hidden><button id="bPhoto" class="main" style="width:100%">Take a photo of the code</button>
-    <input id="photo" type="file" accept="image/*" capture="environment" hidden></div></div>
-  <div id="pad"><div id="digits" aria-live="polite">____</div><div class="keys" id="keys"></div></div>
-  <p id="msg" role="status"></p>
-  <div class="acts" style="margin-top:0"><button id="bSwap" style="flex:1"></button><button id="bDone" class="main" style="flex:1">Done</button></div>
-</dialog>
+<input id="shot" type="file" accept="image/*" capture="environment" hidden>
+<input id="pic" type="file" accept="image/*" hidden>
 
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" integrity="sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx" crossorigin="anonymous"></script>
 <script>
 const $ = id => document.getElementById(id);
-let items = [], view = { page: 'home' };
 
+/* ---- everything put on the page goes through h, which escapes it ---- */
+class Raw { constructor(s) { this.s = s; } }
+const put = v => v == null || v === true || v === false ? '' : v instanceof Raw ? v.s : Array.isArray(v) ? v.map(put).join('')
+  : String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const h = (t, ...v) => new Raw(t.reduce((s, x, i) => s + put(v[i - 1]) + x));
+const show = (id, r) => { $(id).innerHTML = put(r); };
+
+const ICONS = {
+  cam: '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 11 6-3v8l-6-3"/>', lens: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/>',
+  bat: '<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M7 10v4M11 10v4"/>', plug: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
+  card: '<path d="M7 3h7l4 4v14H6V4z"/><path d="M10 6v3M13 6v3"/>', rig: '<path d="M12 3v7M12 10 5 21M12 10l7 11M12 10v11M8 3h8"/>', fil: '<circle cx="12" cy="12" r="9"/><path d="M6 18 18 6"/>',
+  tool: '<path d="M15 4a5 5 0 0 0-5 7l-7 7 3 3 7-7a5 5 0 0 0 7-6l-3 3-3-3 3-3z"/>', box: '<path d="m12 3 8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"/>',
+  bag: '<path d="M5 9h14l1 12H4zM9 9V6a3 3 0 0 1 6 0v3"/>', bin: '<path d="M3 8h18l-2 12H5zM2 4h20v4H2z"/>', grid: '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/>',
+  qr: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 8h3v3H8zM14 14h2v2h-2zM13 8h3v3h-3zM8 13h3v3H8z"/>', ok: '<path d="m5 12 5 5 9-10"/>', back: '<path d="m15 6-6 6 6 6"/>',
+  move: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>', book: '<path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>', pen: '<path d="m4 20 1-5L16 4l4 4L9 19z"/>' };
+const ic = k => new Raw('<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>');
+const CATS = { Bodies: 'cam', Lenses: 'lens', Sound: 'mic', Monitors: 'tv', Power: 'bat', Cables: 'plug', Media: 'card', Rigging: 'rig', Filters: 'fil', Tools: 'tool' };
+
+/* ---- talking to the sheet ---- */
 // The key is typed in once and stays on this phone. It is never part of this page.
 const API = 'https://script.google.com/macros/s/AKfycbwZ2Orzpl6OD-zf-aSOeZ4en3ApTIpdB2oxquxPIxx7sJU7Xif3DxwuC3Xoqn6bVN2l/exec';
 const KEY = 'hvzGearKey';
@@ -78,216 +121,484 @@ async function send(fn, a) {
   catch (e) { throw new Error('No answer from the sheet. Check your signal.'); }
   finally { clearTimeout(t); }
   if (r.ok) return r.data;
-  if (r.code === 'key') { closeDlg(); keyPage('That key did not work. Check it and try again.'); }
-  throw new Error(r.error);
+  if (r.code === 'key') keyPage('That key did not work. Check it and try again.');
+  throw Object.assign(new Error(r.error), { key: r.code === 'key' });
 }
 // One at a time and in order, so quick scans cannot overtake each other.
 let line = Promise.resolve(), waiting = 0;
 function call(fn, ...a) {
-  if (fn !== 'getItems') { waiting++; $('saving').hidden = false; }
-  const p = line.then(() => send(fn, a)).finally(() => { if (fn !== 'getItems' && !--waiting) $('saving').hidden = true; });
+  if (fn !== 'getGear') { waiting++; $('saving').hidden = false; }
+  const p = line.then(() => send(fn, a)).finally(() => { if (fn !== 'getGear' && !--waiting) $('saving').hidden = true; });
   line = p.catch(() => {}); return p;
 }
 addEventListener('beforeunload', e => { if (waiting) e.preventDefault(); });
 
-function keyPage(note) {
-  $('bar').hidden = true;
-  const inp = el('input', { autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, placeholder: 'XXXX-XXXX-XXXX-XXXX-XXXX' });
-  const form = el('form', {}, el('label', {}, 'Phone key', inp), el('div', { className: 'acts' }, el('button', { className: 'main', textContent: 'Open my gear' })),
-    el('p', { role: 'status', style: 'margin-top:14px;font-weight:600', textContent: note || '' }));
-  form.onsubmit = e => { e.preventDefault(); const k = clean(inp.value); if (!k) return; try { localStorage.setItem(KEY, k); } catch (x) {} load(); };
-  $('app').replaceChildren(el('h1', { textContent: 'HVZ Gear' }), el('p', { className: 'dim', textContent: 'Enter your key once. This phone will remember it.' }), form);
-}
-function el(tag, props, ...kids) {
-  const e = Object.assign(document.createElement(tag), props || {});
-  e.append(...kids.filter(k => k != null)); return e;
-}
-const find = s => items.find(i => i.serial === s);
-const inKit = k => items.filter(i => i.kit === k && i.serial !== k && i.status !== 'Retired');
-// Bags and bins both hold things, and a bag can sit inside a bag or a bin.
-const holds = i => i.type === 'Bag' || i.type === 'Bin';
-const inner = (k, seen = [k]) => inKit(k).filter(i => holds(i) && !seen.includes(i.serial)).flatMap(b => (seen.push(b.serial), [b, ...inner(b.serial, seen)]));
-const inside = k => inner(k).reduce((n, b) => n + inKit(b.serial).filter(i => !i.packed).length, 0);
-const bagNote = b => { const n = inKit(b.serial).filter(i => !i.packed).length + inside(b.serial), all = inKit(b.serial).length; return b.type + (!all ? ', nothing in it yet' : n ? ', ' + n + ' missing inside' : ', everything packed inside'); };
-const label = i => i.serial + ' ' + i.name;
-// Only real gear codes count, so a link that happens to end in digits is ignored.
-const parse = t => { const m = /^(?:HVZ-)?(\d{4})$/i.exec(String(t).trim()); return m && m[1]; };
-const go = v => { view = v; draw(); scrollTo(0, 0); };
-const fail = e => alert('That did not save: ' + e.message);
+/* ---- the gear ---- */
+// saved is what the sheet has confirmed. shown is that plus the changes still on their way, so taps feel instant.
+let saved = { items: [], shoot: [] }, shown = saved, ops = [], stale = false, syncedAt = 0;
+let by = new Map(), inside = new Map(), list = [];
+const one = (g, s) => g.items.find(i => i.serial === s);
+const both = f => { f(saved); if (shown !== saved) f(shown); draw(); };
 
-async function load() {
-  if (!getKey()) return keyPage();
-  $('app').replaceChildren(el('p', { className: 'dim', textContent: 'Loading your gear…' }));
-  try { items = await call('getItems'); $('bar').hidden = false; draw(); }
-  catch (e) { if ($('bar').hidden && !items.length && document.querySelector('form')) return; $('app').replaceChildren(el('p', { textContent: 'Could not load the sheet. ' + e.message }), el('button', { textContent: 'Try again', onclick: load })); }
+function rebuild() {
+  shown = { items: saved.items.map(i => ({ ...i })), shoot: [...saved.shoot] };
+  ops.forEach(o => o.apply(shown)); draw();
 }
-
-async function pack(i, on) {
-  const was = i.packed; i.packed = on; draw();
-  try { await call('setPacked', i.serial, on); }
-  catch (e) { i.packed = was; draw(); say(label(i) + ' did not save. Try again.', false); if (!$('dlg').open) fail(e); }
+async function sync() { const g = await call('getGear'); saved = g; stale = false; syncedAt = Date.now(); rebuild(); }
+// Shows a change at once, then saves it. If it does not save, the screen goes back to what the sheet has.
+async function save(apply, fn, ...args) {
+  const op = { apply }; ops.push(op); apply(shown); draw();
+  try { await call(fn, ...args); apply(saved); }
+  catch (e) { stale = true; throw e; }
+  finally { ops.splice(ops.indexOf(op), 1); if (stale) { rebuild(); if (!ops.length) sync().catch(() => {}); } }
 }
-
-function draw() {
-  const a = $('app');
-  a.replaceChildren(...(view.page === 'kit' ? kitPage() : view.page === 'item' ? itemPage() : view.page === 'add' ? addPage() : homePage()));
+// A change is { items: [{ serial, kit, packed }], shoot: [serials] }. Knowing the opposite is what makes Undo work.
+const patch = c => g => {
+  for (const p of c.items || []) { const i = one(g, p.serial); if (i) { if ('kit' in p) i.kit = p.kit; if ('packed' in p) i.packed = p.packed; } }
+  if (c.shoot) g.shoot = [...c.shoot];
+};
+const opposite = c => ({ ...(c.shoot && { shoot: [...shown.shoot] }), items: (c.items || []).map(p => {
+  const i = by.get(p.serial), o = { serial: p.serial }; if ('kit' in p) o.kit = i.kit; if ('packed' in p) o.packed = i.packed; return o; }) });
+async function commit(c, said) {
+  const undo = opposite(c);
+  if (said) toast(said, () => { commit(undo); toast('Undone'); });
+  try { await save(patch(c), 'change', c); } catch (e) { failed(e); }
 }
-const back = v => el('button', { textContent: '‹ Back', onclick: () => go(v) });
+function failed(e) { if (!e.key) toast('That did not save. ' + e.message); }
 
-function homePage() {
-  const boxes = t => items.filter(i => i.type === t && i.status !== 'Retired'), bins = boxes('Bin'), bags = boxes('Bag');
-  const loose = items.filter(i => !holds(i) && i.status !== 'Retired' && !find(i.kit));
-  return [el('h1', { textContent: 'HVZ Gear' }), el('p', { className: 'dim', textContent: 'Pick a bin or bag, or scan its label.' }),
-    ...[bins, bags].flatMap((g, n) => !g.length ? [] : [el('p', { className: 'dim', style: 'margin-top:20px', textContent: n ? 'Bags' : 'Bins' }), ...g.map(b => {
-      const l = inKit(b.serial);
-      return el('button', { className: 'row', onclick: () => go({ page: 'kit', s: b.serial }) },
-        el('span', { className: 'num', textContent: b.serial }), el('span', { textContent: b.name }),
-        el('span', { className: 'dim', textContent: l.filter(i => i.packed).length + ' of ' + l.length }));
-    })]),
-    loose.length ? el('p', { className: 'dim', style: 'margin-top:20px', textContent: 'Not in a bag or bin' }) : null,
-    ...loose.map(i => el('button', { className: 'row', onclick: () => go({ page: 'item', s: i.serial }) },
-      el('span', { className: 'num', textContent: i.serial }), el('span', { textContent: i.name }))),
-    el('div', { className: 'acts' }, el('button', { textContent: 'Add gear', onclick: () => go({ page: 'add', kit: '' }) }))
-  ].filter(Boolean);
+function index() {
+  by = new Map(); inside = new Map();
+  shown.items.forEach(i => by.has(i.serial) || by.set(i.serial, i));
+  list = [...by.values()].filter(live).sort((a, b) => a.serial < b.serial ? -1 : 1);
+  list.forEach(i => { const b = homeOf(i); if (b) { if (!inside.has(b.serial)) inside.set(b.serial, []); inside.get(b.serial).push(i); } });
 }
-
-function kitPage() {
-  const b = find(view.s), list = inKit(b.serial), left = list.filter(i => !i.packed), up = find(b.kit);
-  return [back(up ? { page: 'kit', s: up.serial } : { page: 'home' }), el('h1', { textContent: b.name, style: 'margin-top:12px' }), el('p', { className: 'dim', textContent: 'HVZ-' + b.serial }),
-    el('div', { className: 'sum' + (list.length && !left.length && !inside(b.serial) ? ' done' : ''),
-      textContent: !list.length ? 'Nothing in this ' + b.type.toLowerCase() + ' yet' : left.length ? left.length + ' of ' + list.length + ' missing' : inside(b.serial) ? inside(b.serial) + ' still missing from a bag inside' : 'All ' + list.length + ' packed' }),
-    ...[...left, ...list.filter(i => i.packed)].map(i => el('div', { style: 'display:flex;gap:8px' },
-      el('button', { className: 'row' + (i.packed ? ' on' : ''), ariaPressed: String(i.packed), onclick: () => pack(i, !i.packed) },
-        el('span', { className: 'box', textContent: i.packed ? '✓' : '' }),
-        el('span', {}, el('span', { textContent: i.name + (Number(i.qty) > 1 ? ' × ' + i.qty : '') }),
-          holds(i) ? el('div', { className: 'tag', textContent: bagNote(i) }) : null,
-          i.status !== 'OK' ? el('div', { className: 'tag', textContent: i.status + (i.status === 'Loaned' && i.loanedTo ? ' to ' + i.loanedTo : '') }) : null),
-        el('span', { className: 'num', textContent: i.serial })),
-      el('button', { textContent: '⋯', ariaLabel: (holds(i) ? 'Open ' : 'Details for ') + i.name, style: 'margin-top:8px', onclick: () => go({ page: holds(i) ? 'kit' : 'item', s: i.serial }) }))),
-    el('div', { className: 'acts' },
-      el('button', { textContent: 'Add to this ' + b.type.toLowerCase(), onclick: () => go({ page: 'add', kit: b.serial }) }),
-      list.some(i => i.packed) ? el('button', { textContent: 'Reset for next shoot', onclick: async () => {
-        const deep = inner(b.serial);
-        if (!confirm('Uncheck everything in ' + b.name + (deep.length ? ', and in the bags inside it' : '') + '?')) return;
-        try { for (const k of [b, ...deep]) { await call('resetKit', k.serial); inKit(k.serial).forEach(i => { i.packed = false; }); } draw(); } catch (e) { fail(e); }
-      } }) : null)];
+const live = x => !!x && x.status !== 'Retired';
+const holds = x => x.type !== 'Item';
+const homeOf = x => { const b = by.get(x.kit); return live(b) && holds(b) && b !== x ? b : null; };
+const kids = x => inside.get(x.serial) || [];
+const pieces = () => list.filter(x => !holds(x));
+const loose = () => pieces().filter(x => !homeOf(x));
+// Everything to check off in a bag or bin, however deep. One with nothing listed inside counts as one thing.
+function leaves(x, seen = new Set()) {
+  if (seen.has(x.serial)) return [];
+  seen.add(x.serial); const k = kids(x);
+  return k.length ? k.flatMap(y => leaves(y, seen)) : [x];
 }
+const allIn = (x, seen = new Set()) => seen.has(x.serial) ? [] : (seen.add(x.serial), [x, ...kids(x).flatMap(y => allIn(y, seen))]);
+const under = (x, a) => { for (let b = x, n = 0; b && n < 50; b = homeOf(b), n++) if (b === a) return true; return false; };
+const prog = x => { const l = leaves(x); return { n: l.length, d: l.filter(y => y.packed).length }; };
+const done = x => { const g = prog(x); return g.n > 0 && g.d === g.n; };
+const title = x => x.type === 'Item' || /\b(bag|bin|case|kit|pouch|box)$/i.test(x.name) ? x.name : x.name + ' ' + x.type.toLowerCase();
+const where = x => { const b = homeOf(x); return b ? title(b) : 'Not in a bag or bin'; };
+const icon = x => x.type === 'Bag' ? 'bag' : x.type === 'Bin' ? 'bin' : CATS[x.cat] || 'box';
+const catOf = x => x.cat || 'No category';
+const cats = () => { const c = new Set(pieces().map(catOf)), k = Object.keys(CATS); return [...k.filter(x => c.has(x)), ...[...c].filter(x => !k.includes(x)).sort()]; };
+const many = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const times = x => Number(x.qty) > 1 ? ' × ' + x.qty : '';
+const specs = x => (x.details || '').split(/[;\n]+/).map(s => s.trim()).filter(Boolean);
+const nums = t => [...new Set(String(t || '').match(/\d{4}/g) || [])];
+const friends = x => [...new Set([...nums(x.works), ...list.filter(y => nums(y.works).includes(x.serial)).map(y => y.serial)])].map(s => by.get(s)).filter(y => live(y) && y !== x);
+const web = u => /^https?:\/\//i.test(u || '');
 
-function itemPage() {
-  const i = find(view.s), k = find(i.kit);
-  const sel = el('select', {}, ...['OK', 'Loaned', 'Broken', 'Lost', 'Retired'].map(s => el('option', { textContent: s, selected: s === i.status })));
-  sel.onchange = async () => { const was = i.status; i.status = sel.value; try { await call('setStatus', i.serial, sel.value); } catch (e) { i.status = was; draw(); fail(e); } };
-  return [back(k ? { page: 'kit', s: k.serial } : { page: 'home' }), el('h1', { textContent: i.name, style: 'margin-top:12px' }),
-    el('p', { className: 'dim', textContent: 'HVZ-' + i.serial }),
-    k ? el('button', { className: 'row', onclick: () => go({ page: 'kit', s: k.serial }) }, el('span', { textContent: 'Goes in' }), el('span', { className: 'num', textContent: k.name })) : el('p', { textContent: 'Not in a bag or bin', style: 'margin-top:12px' }),
-    i.notes ? el('p', { textContent: i.notes, style: 'margin-top:12px' }) : null, el('label', {}, 'Status', sel)].filter(Boolean);
+/* ---- screens ---- */
+let tab = 'pack', st = { pack: [{ p: 'pack' }], browse: [{ p: 'browse' }] }, q = '', picks = null;
+const cur = () => st[tab][st[tab].length - 1];
+const backBtn = h`<button class="back" data-a="back">${ic('back')}Back</button>`;
+const gone = h`${backBtn}<p>That is not in your gear list any more.</p>`;
+const tag = x => x.status !== 'OK' && h`<br><span class="warn sm">${x.status}${x.status === 'Loaned' && x.loanedTo ? ' to ' + x.loanedTo : ''}</span>`;
+const lineRow = x => h`<button class="card row" data-a="open" data-v="${x.serial}">${ic(icon(x))}<span class="gr"><b>${title(x)}</b>${times(x)}<br><span class="dim sm">${where(x)}</span>${tag(x)}</span><span class="num">${x.serial}</span></button>`;
+const boxRow = x => h`<button class="card row" data-a="open" data-v="${x.serial}">${ic(icon(x))}<span class="gr"><b>${x.name}</b><br><span class="dim sm">${kids(x).length ? kids(x).length + ' inside' : 'Nothing listed inside'}</span></span><span class="num">${x.serial}</span></button>`;
+
+function packCard(x) {
+  const g = prog(x), all = g.n > 0 && g.d === g.n;
+  return h`<button class="card" data-a="open" data-v="${x.serial}"><span class="row sp"><b class="gr">${title(x)}</b><span>${g.d} of ${g.n}</span></span><span class="bar"><i style="width:${g.n ? g.d / g.n * 100 : 0}%"></i></span>
+    <span class="sm ${all ? 'ok' : g.d ? 'warn' : 'dim'}">${all ? 'Ready to go' : g.d ? 'Missing ' + many(g.n - g.d, 'piece') : 'Not started'}</span></button>`;
+}
+function checkRow(y, started) {
+  const nest = kids(y).length > 0, on = picks ? picks.has(y.serial) : done(y), g = prog(y), a = picks ? 'pick' : 'tick';
+  return h`<div class="card row ${!picks && !on && started && !nest ? 'miss' : ''}">
+    ${nest && !picks ? h`<span class="tick ${on ? 'ok' : ''}">${ic(icon(y))}</span>` : h`<button class="tick ${on ? 'y' : ''}" data-a="${a}" data-v="${y.serial}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${picks ? 'Select' : 'Packed'}: ${title(y)}"><b>${ic('ok')}</b></button>`}
+    <button class="gr" data-a="${picks ? 'pick' : 'open'}" data-v="${y.serial}">${title(y)}${times(y)}${nest && h`<br><span class="sm ${on ? 'ok' : 'dim'}">${g.d} of ${g.n} packed</span>`}${tag(y)}</button><span class="num">${y.serial}</span></div>`;
 }
 
-function addPage() {
-  const name = el('input', { autocomplete: 'off', required: true });
-  const type = el('select', {}, ...['Item', 'Bag', 'Bin'].map(t => el('option', { textContent: t })));
-  const kit = el('select', {}, el('option', { value: '', textContent: 'None' }),
-    ...items.filter(i => holds(i) && i.status !== 'Retired').map(b => el('option', { value: b.serial, textContent: b.name + ' (' + b.type.toLowerCase() + ')', selected: b.serial === view.kit })));
-  const kitL = el('label', {}, 'Goes in', kit), note = el('p', { role: 'status', style: 'margin-top:14px;font-weight:600' });
-  type.onchange = () => { kitL.hidden = type.value === 'Bin'; };
-  const save = el('button', { className: 'main', textContent: 'Save' });
-  const form = el('form', {}, el('label', {}, 'Name', name), el('label', {}, 'Type', type), kitL, el('div', { className: 'acts' }, save), note);
-  form.onsubmit = async e => {
-    e.preventDefault(); if (!name.value.trim()) return;
-    save.disabled = true; note.textContent = 'Saving…';
-    const o = { name: name.value.trim(), type: type.value, kit: type.value === 'Bin' ? '' : kit.value, qty: 1 };
-    try {
-      const serial = await call('addItem', o);
-      items.push({ ...o, qty: String(o.qty), serial, status: 'OK', packed: false, loanedTo: '', notes: '' });
-      note.textContent = o.name + ' is number ' + serial; name.value = ''; name.focus();
-    } catch (x) { note.textContent = 'That did not save: ' + x.message; }
-    save.disabled = false;
+const P = {
+  pack() {
+    const l = shown.shoot.map(s => by.get(s)).filter(live);
+    return h`<div class="row sp"><h1>Packing</h1><button class="pill" data-a="shoot">New shoot</button></div>
+      ${l.length ? l.map(packCard) : h`<p class="dim" style="margin:14px 0">No bags picked yet. Tap New shoot to choose what you are bringing.</p>`}
+      <button class="alt" data-a="go" data-v="boxes">All bags and bins</button>`;
+  },
+  boxes() {
+    const l = loose();
+    return h`${backBtn}<h1>Bags and bins</h1>${['Bag', 'Bin'].map(t => h`<h2>${t}s</h2>${list.filter(x => x.type === t).map(boxRow)}`)}
+      ${l.length > 0 && h`<h2>Everything else</h2><button class="card row" data-a="go" data-v="loose">${ic('box')}<span class="gr"><b>Not in a bag or bin</b><br><span class="dim sm">${many(l.length, 'piece')}</span></span></button>`}`;
+  },
+  loose() { const l = loose(); return h`${backBtn}<div class="row sp"><h1>Not in a bag or bin</h1><span class="dim">${l.length}</span></div>${l.map(lineRow)}`; },
+  browse() {
+    return h`<div class="row sp"><h1>Gear</h1><button class="pill" data-a="add">Add gear</button></div>
+      <input id="find" type="search" placeholder="Search name or number" aria-label="Search gear" value="${q}" style="margin-top:12px" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><div id="res">${results()}</div>`;
+  },
+  cat(v) { const l = pieces().filter(x => catOf(x) === v.s); return h`${backBtn}<div class="row sp"><h1>${v.s}</h1><span class="dim">${many(l.length, 'item')}</span></div>${l.map(lineRow)}`; },
+  box(v) {
+    const x = by.get(v.s); if (!x) return gone;
+    const g = prog(x), up = homeOf(x), kind = x.type.toLowerCase(), k = [...kids(x)].sort((a, b) => done(a) - done(b)), any = allIn(x).some(y => y.packed);
+    return h`${backBtn}<div class="row sp"><h1>${title(x)}</h1><span class="num">${x.serial}</span></div>
+      ${up && h`<button class="link dim" data-a="open" data-v="${up.serial}">Inside ${title(up)}</button>`}${x.storage && h`<p class="dim">${x.storage}</p>`}${x.notes && h`<p class="card">${x.notes}</p>`}
+      ${picks ? h`<p><b>Tap the pieces you want to move</b></p>` : h`<span class="bar"><i style="width:${g.n ? g.d / g.n * 100 : 0}%"></i></span><p>${g.d} of ${g.n} packed</p>`}
+      ${k.length ? k.map(y => checkRow(y, g.d > 0)) : h`<div class="card row"><button class="tick ${x.packed ? 'y' : ''}" data-a="tick" data-v="${x.serial}" aria-pressed="${x.packed ? 'true' : 'false'}" aria-label="Packed: the whole ${kind}"><b>${ic('ok')}</b></button><span class="gr">The whole ${kind}<br><span class="dim sm">Nothing is listed inside yet, so check it off as one thing</span></span></div>`}
+      ${picks ? h`<button class="main stick" data-a="movepicks" ${picks.size ? '' : new Raw('disabled')}>${ic('move')}Move ${picks.size || ''} to…</button><button class="alt" data-a="unpick">Cancel</button>`
+        : h`<button class="alt" data-a="put" data-v="${x.serial}">Put gear in here</button>${k.length > 0 && h`<button class="alt" data-a="select">${ic('move')}Move gear out</button>`}
+          <button class="alt" data-a="move" data-v="${x.serial}">Move this whole ${kind}</button>${any && h`<button class="alt" data-a="clear" data-v="${x.serial}">Reset for next shoot</button>`}<button class="alt" data-a="edit" data-v="${x.serial}">Edit name or notes</button>`}`;
+  },
+  item(v) {
+    const x = by.get(v.s); if (!x) return gone;
+    const b = homeOf(x), w = friends(x), add = f => h`<button class="link" data-a="edit" data-v="${x.serial}" data-x="${f}">Add</button>`;
+    return h`${backBtn}${photoBox(x)}<div class="row sp"><h1>${x.name}${times(x)}</h1><span class="num">${x.serial}</span></div><p class="dim">${[catOf(x), x.model].filter(Boolean).join(' · ')}</p>
+      <div class="card row sp"><button class="gr" data-a="open" data-v="${b ? b.serial : ''}" ${b ? '' : new Raw('disabled')}><span class="dim sm">Lives in</span><br><b>${where(x)}</b></button><button class="pill" data-a="move" data-v="${x.serial}">${ic('move')}Move</button></div>
+      <dl><dt>Status</dt><dd><select id="status" aria-label="Status">${['OK', 'Loaned', 'Broken', 'Lost', 'Retired'].map(s => h`<option ${s === x.status ? new Raw('selected') : ''}>${s}</option>`)}</select></dd>
+        ${x.status === 'Loaned' && h`<dt>Loaned to</dt><dd>${x.loanedTo || add('loanedTo')}</dd>`}
+        ${specs(x).map(s => { const n = s.indexOf(':'); return n > 0 ? h`<dt>${s.slice(0, n).trim()}</dt><dd>${s.slice(n + 1).trim()}</dd>` : h`<dt>Detail</dt><dd>${s}</dd>`; })}
+        <dt>Serial number</dt><dd>${x.mfr || add('mfr')}</dd>${x.storage && h`<dt>Stored</dt><dd>${x.storage}</dd>`}</dl>
+      ${x.notes && h`<p class="card">${x.notes}</p>`}
+      ${w.length > 0 && h`<h2>Works with</h2><div class="wrap">${w.map(y => h`<button class="pill" data-a="open" data-v="${y.serial}">${title(y)}</button>`)}</div>`}
+      ${web(x.manual) && h`<a class="alt" href="${x.manual}" target="_blank" rel="noopener noreferrer">${ic('book')}Open manual</a>`}
+      <button class="alt" data-a="edit" data-v="${x.serial}">${ic('pen')}Edit details</button>`;
+  }
+};
+// Every word typed has to be in there somewhere, in any order.
+const fits = (x, t, more = '') => { const s = (title(x) + ' ' + x.serial + ' ' + more).toLowerCase(); return t.split(/\s+/).every(w => s.includes(w)); };
+const match = t => list.filter(x => fits(x, t, [x.cat, x.model, x.details].join(' ')));
+function results() {
+  const t = q.trim().toLowerCase().replace(/^hvz-?/, '');
+  if (!t) return h`<div class="grid">${cats().map(c => h`<button class="card" data-a="go" data-v="cat" data-x="${c}"><span class="pic">${ic(CATS[c] || 'box')}</span><b>${c}</b><br><span class="dim sm">${many(pieces().filter(x => catOf(x) === c).length, 'item')}</span></button>`)}</div>`;
+  const l = match(t);
+  return h`<div class="row sp" style="margin-top:8px"><span class="dim">${l.length ? l.length + ' found' : 'No gear matches that. Try a shorter word.'}</span><button class="link" data-a="wipe">Clear search</button></div>${l.map(lineRow)}`;
+}
+
+function draw(fresh) {
+  index();
+  if ($('nav').hidden) return;
+  const v = cur(), m = $('main'), a = document.activeElement;
+  $('nb').className = tab === 'browse' ? 'on' : ''; $('np').className = tab === 'pack' ? 'on' : '';
+  if (!fresh && v.p === 'browse' && $('find')) return show('res', results()); // leaves the search box and keyboard alone
+  const f = !fresh && m.contains(a) && a.dataset.a ? [a.dataset.a, a.dataset.v] : null;
+  show('main', P[v.p](v));
+  if (f) { const e = [...m.querySelectorAll('[data-a]')].find(x => x.dataset.a === f[0] && x.dataset.v === f[1]); if (e) e.focus({ preventScroll: true }); }
+}
+
+/* ---- moving around, with the phone's own back gesture ---- */
+let trail = [], ys = [], at = 0;
+const pose = () => JSON.stringify({ tab, st });
+function begin() {
+  tab = 'pack'; st = { pack: [{ p: 'pack' }], browse: [{ p: 'browse' }] }; picks = null;
+  trail = [pose()]; ys = [0]; at = 0; history.replaceState({ at }, ''); draw(true); $('main').scrollTop = 0;
+}
+function nav(f) {
+  ys[at] = $('main').scrollTop; f(); picks = null; at++;
+  trail.length = ys.length = at; trail[at] = pose(); ys[at] = 0;
+  history.pushState({ at }, ''); draw(true); $('main').scrollTop = 0; $('main').focus({ preventScroll: true });
+}
+const go = (p, s) => nav(() => st[tab].push({ p, s }));
+addEventListener('popstate', e => {
+  const n = e.state ? e.state.at : 0;
+  if (!trail[n] || $('nav').hidden) return;
+  if ($('dlg').open) { close(); history.pushState({ at }, ''); return; } // back closes an open panel first
+  ys[at] = $('main').scrollTop; at = n; ({ tab, st } = JSON.parse(trail[n])); picks = null; draw(true); $('main').scrollTop = ys[n] || 0;
+});
+function goBack() {
+  const t = JSON.parse(pose()); if (t.st[tab].length > 1) t.st[tab].pop();
+  if (at && trail[at - 1] === JSON.stringify(t)) history.back(); else nav(() => { st = t.st; });
+}
+
+/* ---- messages and panels ---- */
+let sh = null, undoing = null, toastT = 0;
+function toast(m, undo) {
+  clearTimeout(toastT); undoing = undo || null;
+  ($('dlg').open ? $('dlg') : document.body).append($('toast')); // a panel would cover it otherwise
+  show('toast', h`<span class="gr">${m}</span>${undo && h`<button data-a="undo">Undo</button>`}`); $('toast').hidden = false;
+  toastT = setTimeout(() => { $('toast').hidden = true; }, undo ? 9000 : 4500);
+}
+const close = () => { if ($('dlg').open) { $('dlg').close(); closed(); } };
+function closed() {
+  if ($('dlg').open) return; // the browser reports a close a moment late, and another panel may be up by then
+  stopCam(); if ($('toast').parentNode !== document.body) document.body.append($('toast')); sh = null; scanTo = ''; $('sheet').innerHTML = '';
+}
+$('dlg').addEventListener('close', closed); // Escape, or the phone's own back button
+function sheet(o) { stopCam(); sh = o; $('sheet').innerHTML = ''; show('sheet', o.html()); if (!$('dlg').open) $('dlg').showModal(); $('sheet').scrollTop = 0; }
+const head = (t, b = 'Cancel') => h`<div class="row sp"><h1>${t}</h1><button class="pill" data-a="close">${b}</button></div>`;
+const typed = () => ($('dest') ? $('dest').value : '').trim().toLowerCase().replace(/^hvz-?/, '');
+// Keeps a panel above the phone's keyboard.
+const vv = window.visualViewport;
+if (vv) for (const e of ['resize', 'scroll']) vv.addEventListener(e, () => {
+  const kb = vv.scale > 1.05 ? 0 : document.documentElement.clientHeight - vv.height - vv.offsetTop;
+  document.documentElement.style.setProperty('--kb', (kb > 60 ? Math.round(kb) : 0) + 'px');
+});
+
+function chooser(l) { // where should these go?
+  const opts = () => {
+    const f = list.filter(x => holds(x) && !l.some(s => under(x, by.get(s))) && fits(x, typed()));
+    return f.length ? f.map(x => { const here = l.every(s => homeOf(by.get(s)) === x);
+      return h`<button class="card row" data-a="to" data-v="${x.serial}" ${here ? new Raw('disabled') : ''}>${ic(icon(x))}<span class="gr"><b>${title(x)}</b>${here && h`<br><span class="dim sm">It is here now</span>`}</span><span class="num">${x.serial}</span></button>`; }) : h`<p class="dim">No bag or bin matches that.</p>`;
   };
-  return [back(view.kit ? { page: 'kit', s: view.kit } : { page: 'home' }), el('h1', { textContent: 'Add gear', style: 'margin-top:12px' }), form];
+  sheet({ list: l, opts, html: () => h`${head('Move to')}<p class="dim">${l.length === 1 ? title(by.get(l[0])) : l.length + ' pieces'}</p>
+    <input id="dest" type="search" placeholder="Bag or bin name, or its number" aria-label="Find a bag or bin" autocomplete="off" autocorrect="off" spellcheck="false"><div id="opts">${opts()}</div>
+    <button class="alt" data-a="to" data-v="">Take out, not in any bag or bin</button>` });
+}
+function moveTo(l, to) {
+  const n = l.filter(s => { const b = homeOf(by.get(s)); return (b ? b.serial : '') !== to; });
+  close(); picks = null;
+  if (!n.length) { draw(); return toast('Already there'); }
+  // A piece that moves loses its checkmark, so it gets checked again in the new place. Bags keep what is checked inside them.
+  commit({ items: n.map(s => kids(by.get(s)).length ? { serial: s, kit: to } : { serial: s, kit: to, packed: false }) },
+    (n.length === 1 ? title(by.get(n[0])) : n.length + ' pieces') + ' moved to ' + (to ? title(by.get(to)) : 'no bag or bin'));
+}
+function putIn(s) {
+  const b = by.get(s), opts = () => {
+    const t = typed(), l = list.filter(x => homeOf(x) !== b && !under(b, x) && (t ? fits(x, t) : !holds(x) && !homeOf(x)));
+    return h`${!t && h`<p class="dim sm">Not in a bag or bin yet:</p>`}${l.length ? l.map(x => h`<button class="card row" data-a="in" data-v="${x.serial}">${ic(icon(x))}<span class="gr"><b>${title(x)}</b><br><span class="dim sm">${where(x)}</span></span><span class="num">${x.serial}</span></button>`) : h`<p class="dim">${t ? 'Nothing matches that.' : 'Everything has a home. Search above to move something here.'}</p>`}`;
+  };
+  sheet({ to: s, opts, html: () => h`${head('Put in ' + title(b))}<input id="dest" type="search" placeholder="Search all gear" aria-label="Search all gear" autocomplete="off" autocorrect="off" spellcheck="false" style="margin-top:12px"><div id="opts">${opts()}</div>
+    <button class="alt" data-a="add" data-v="${s}">Add something new here</button>` });
+}
+function shootSheet() {
+  const pick = new Set(shown.shoot.filter(s => live(by.get(s)))), ticks = shown.items.some(i => i.packed), top = list.filter(holds);
+  const row = x => h`<button class="card row" data-a="sp" data-v="${x.serial}" aria-pressed="${pick.has(x.serial) ? 'true' : 'false'}"><span class="tick ${pick.has(x.serial) ? 'y' : ''}"><b>${ic('ok')}</b></span><span class="gr">${title(x)}${homeOf(x) && h`<br><span class="dim sm">Inside ${title(homeOf(x))}</span>`}</span><span class="num">${x.serial}</span></button>`;
+  const full = top.filter(x => kids(x).length), empty = top.filter(x => !kids(x).length);
+  sheet({ pick, html: () => h`${head('New shoot')}<p class="dim">Pick what you are bringing. All checkmarks start fresh.</p>${full.map(row)}${empty.length > 0 && h`<h2>Nothing listed inside yet</h2>${empty.map(row)}`}
+    <button class="main" data-a="start">Start packing</button>${ticks && shown.shoot.length > 0 && h`<button class="alt" data-a="keep">Just change the list, keep my checkmarks</button>`}` });
 }
 
-/* ---- scan and keypad: both end up in handle() ---- */
-let stream = null, typed = '', lastCode = '', lastAt = 0, opening = 0;
-const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
-function say(t, good) { $('msg').textContent = t; $('msg').className = good === true ? 'good' : good === false ? 'warn' : ''; }
+/* ---- adding and editing ---- */
+const catField = c => h`<label id="lcat">Category<select id="fcat" name="cat">${[...new Set([...Object.keys(CATS), ...cats().filter(x => x !== 'No category')])].map(x => h`<option ${x === c ? new Raw('selected') : ''}>${x}</option>`)}
+  ${!c && h`<option value="" selected>Pick one</option>`}<option value="+">New category…</option></select></label><label id="lnew" hidden>New category name<input id="fnew" autocomplete="off" maxlength="40"></label>`;
+const pickedCat = () => $('fcat').value === '+' ? $('fnew').value.trim() : $('fcat').value;
+const field = (label, name, val, more = '') => h`<label>${label}<input name="${name}" value="${val}" autocomplete="off" ${new Raw(more)}></label>`;
 
-function handle(serial) {
-  const i = find(serial);
-  if (!i) return say(serial + ' is not in your gear list.', false);
-  if (i.status === 'Retired') return say(label(i) + ' is retired.', false);
-  // With a bag or bin open, scanning a bag that belongs in it packs it. Scanning it again opens it.
-  if (holds(i) && !(view.page === 'kit' && i.kit === view.s && !i.packed)) { go({ page: 'kit', s: serial }); return say(i.name + ' is open. Now scan or type what goes in it.', true); }
-  if (view.page !== 'kit') { go({ page: 'item', s: serial }); closeDlg(); return; }
-  if (i.kit !== view.s) { const k = find(i.kit); return say(label(i) + (k ? ' belongs in ' + k.name + '.' : ' is not assigned to a bag or bin.'), false); }
-  if (i.packed) return say(label(i) + ' is already packed.', true);
-  pack(i, true);
-  const left = inKit(view.s).filter(x => !x.packed).length;
-  if (holds(i) && (inKit(serial).some(x => !x.packed) || inside(serial))) return say(label(i) + ' packed, but something inside it is still missing. Scan it again to open it.', false);
-  if (i.status !== 'OK') return say(label(i) + ' is packed, but marked ' + i.status + '.', false);
-  say(label(i) + ' packed. ' + (left ? left + ' to go.' : inside(view.s) ? 'A bag inside is still missing something.' : 'That is everything.'), true);
+function editSheet(s, focus) {
+  const x = by.get(s);
+  sheet({ form: true, edit: s, html: () => h`${head('Edit details')}<form id="ef">${field('Name', 'name', x.name, 'required maxlength="120"')}
+    ${!holds(x) && h`${catField(x.cat)}${x.status === 'Loaned' && field('Loaned to', 'loanedTo', x.loanedTo)}${field('Brand and model', 'model', x.model)}${field('Serial number', 'mfr', x.mfr, 'autocapitalize="characters" autocorrect="off" spellcheck="false"')}
+      <label>Specs, one on each line<textarea name="details" rows="4" placeholder="Mount: Sony E">${specs(x).join('\n')}</textarea></label>
+      ${field('Works with (4-digit numbers)', 'works', nums(x.works).join(', '), 'inputmode="numeric" placeholder="0007, 0011"')}${field('Link to the manual', 'manual', x.manual, 'inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://"')}`}
+    <label>Notes<textarea name="notes" rows="3">${x.notes}</textarea></label><p id="note" class="warn" role="status"></p><button class="main">Save</button></form>` });
+  const e = focus && $('ef').elements[focus]; if (e) e.focus();
+}
+function saveEdit() {
+  const x = by.get(sh.edit), f = {}, say = m => { $('note').textContent = m; };
+  for (const [k, v] of new FormData($('ef'))) {
+    const now = k === 'cat' ? pickedCat() : k === 'works' ? nums(v).join(', ') : k === 'details' ? specs({ details: v }).join('; ') : v.trim();
+    const was = k === 'works' ? nums(x.works).join(', ') : k === 'details' ? specs(x).join('; ') : x[k] || '';
+    if (now !== was) f[k] = now;
+  }
+  if ('name' in f && !f.name) return say('It needs a name.');
+  if ('cat' in f && !f.cat) return say('Pick a category, or type a new one.');
+  const odd = nums(f.works).find(s => !by.has(s)); if (odd) return say(odd + ' is not in your gear list.');
+  if (f.manual && !/^https?:\/\/[^\s"'<>]+$/i.test(f.manual)) return say('The manual has to be a link that starts with https://');
+  close(); if (!Object.keys(f).length) return;
+  toast('Saved'); save(g => Object.assign(one(g, x.serial), f), 'editItem', x.serial, f).catch(failed);
+}
+function addSheet(kit) {
+  sheet({ form: true, html: () => h`${head('Add gear', 'Done')}<form id="af">${field('Name', 'name', '', 'id="aname" required maxlength="120"')}
+    <label>What is it?<select id="ftype" name="type"><option value="Item">A piece of gear</option><option value="Bag">A bag</option><option value="Bin">A bin</option></select></label>${catField('')}
+    <label id="lkit">Goes in<select name="kit"><option value="">Not in a bag or bin</option>${list.filter(holds).map(b => h`<option value="${b.serial}" ${b.serial === kit ? new Raw('selected') : ''}>${title(b)}</option>`)}</select></label>
+    <p id="note" role="status" style="min-height:24px;font-weight:600"></p><button class="main" id="asave">Add it</button></form>` });
+}
+async function saveAdd() {
+  const f = new FormData($('af')), type = f.get('type'), o = { name: f.get('name').trim(), type, kit: type === 'Bin' ? '' : f.get('kit'), cat: type === 'Item' ? pickedCat() : '', qty: 1 };
+  const say = m => { if ($('note')) $('note').textContent = m; };
+  if (!o.name) return say('It needs a name.');
+  if (type === 'Item' && !o.cat) return say('Pick a category, or type a new one.');
+  const had = new Set(saved.items.map(i => i.serial)); let s = '';
+  $('asave').disabled = true; say('Saving…');
+  try {
+    s = await call('addItem', o);
+    both(g => { if (!one(g, s)) g.items.push({ ...o, qty: '1', serial: s, status: 'OK', packed: false, storage: '', photo: '', model: '', mfr: '', loanedTo: '', notes: '', details: '', works: '', manual: '' }); });
+  } catch (e) {
+    // The answer can get lost after the sheet already added it. Look before anyone adds it twice.
+    try { await sync(); s = (saved.items.find(i => i.name === o.name && !had.has(i.serial)) || {}).serial || ''; } catch (x) { /* still no signal */ }
+    if (!s) say('That did not save. ' + e.message);
+  }
+  if ($('asave')) $('asave').disabled = false;
+  if (s && $('af')) { say(o.name + ' is number ' + s); $('aname').value = ''; $('aname').focus(); }
+}
+async function setStatus(s, v) {
+  const x = by.get(s), was = x.status;
+  if (v === 'Retired') toast(x.name + ' is retired, so it is hidden from your lists', () => setStatus(s, was));
+  try { await save(g => { one(g, s).status = v; }, 'setStatus', s, v); } catch (e) { failed(e); }
+}
+
+/* ---- photos: kept in your Drive, fetched through the script, remembered on this phone ---- */
+const photos = new Map(), fetching = new Set(); let picFor = '';
+const shelf = async () => { try { return await caches.open('hvz-photos'); } catch (e) { return null; } };
+function photoBox(x) {
+  const u = photos.get(x.photo);
+  if (!x.photo) return h`<button class="pic big" data-a="photo" data-v="${x.serial}"><span>${ic(icon(x))}<br>Add a photo</span></button>`;
+  if (u === undefined) loadPhoto(x);
+  return h`<div class="pic big has">${u ? h`<img src="${u}" alt="${x.name}">` : h`<span>${ic(icon(x))}<br>${u === null ? 'The photo did not load' : 'Loading photo…'}</span>`}<button class="pill" data-a="photo" data-v="${x.serial}">Change photo</button></div>`;
+}
+async function loadPhoto(x) {
+  const id = x.photo; if (fetching.has(id)) return; fetching.add(id);
+  try {
+    const box = await shelf(), hit = box && await box.match('/photo/' + id); let b = hit && await hit.blob();
+    if (!b) {
+      const r = await send('getPhoto', [x.serial]); if (!r) throw 0;
+      b = new Blob([Uint8Array.from(atob(r.data), c => c.charCodeAt(0))], { type: r.type }); if (box) await box.put('/photo/' + id, new Response(b));
+    }
+    photos.set(id, URL.createObjectURL(b));
+  } catch (e) { photos.set(id, null); setTimeout(() => photos.get(id) === null && photos.delete(id), 20000); }
+  fetching.delete(id); if (cur().s === x.serial) draw();
+}
+async function addPhoto(file, s) {
+  let b;
+  try {
+    const u = URL.createObjectURL(file), img = new Image(); img.src = u; await img.decode();
+    const k = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82)); if (!b) throw 0;
+  } catch (e) { return toast('That photo could not be read. Try another one.'); }
+  const data = await new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(b); });
+  toast('Saving the photo…');
+  try {
+    const id = await call('savePhoto', s, data), box = await shelf();
+    photos.set(id, URL.createObjectURL(b)); if (box) box.put('/photo/' + id, new Response(b)).catch(() => {});
+    both(g => { one(g, s).photo = id; }); toast('Photo saved');
+  } catch (e) { failed(e); }
+}
+
+/* ---- scanning and typing a number both end up in handle() ---- */
+let stream = null, opening = 0, lastCode = '', lastAt = 0, scanTo = '', backout = null;
+const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+const say = (kind, m) => { if ($('said')) show('said', h`<div class="card">${kind ? h`<span class="${kind}">${m}</span>` : m}</div>`); };
+const parse = t => { const m = /^(?:HVZ-)?(\d{4})$/i.exec(String(t).trim()); return m && m[1]; }; // a link that ends in digits is not a gear code
+
+function scanSheet() {
+  const v = cur(), s = v.p === 'box' && by.has(v.s) ? v.s : '';
+  sheet({ html: () => h`<div class="row sp"><h1 id="sname"></h1><button class="pill" data-a="close">Done</button></div>
+    <div id="stage"><video id="vid" playsinline muted></video><i id="aim"></i></div><button id="snap" class="main" data-a="snap" hidden>Take a photo of the code</button>
+    <div id="said" aria-live="polite"></div><label for="code">Or type the 4-digit number</label><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="0000" style="margin-top:5px">` });
+  scanTo = s; scanName(); startCam();
+}
+function scanName() { const b = by.get(scanTo), g = b && prog(b); show('sname', b ? h`${title(b)} <span class="dim sm">${g.d} of ${g.n}</span>` : 'Scan'); }
+function handle(s) {
+  const x = by.get(s), b = by.get(scanTo);
+  if (!x) return say('warn', h`<b>${s}</b> is not in your gear list.`);
+  if (!live(x)) return say('', h`<b>${title(x)}</b> is retired, so it is hidden.<button class="alt" data-a="open" data-v="${s}">Open it anyway</button>`);
+  const mine = b && leaves(b).includes(x);
+  // A bag or bin opens, and scanning carries on inside it.
+  if (holds(x) && !mine && x !== b) { go('box', s); scanTo = s; scanName(); return say('ok', h`<b>${title(x)} is open.</b><br>Now scan what goes in it.`); }
+  if (!b) return A.open(s);
+  if (x === b && !mine) return say('', h`That is the ${x.type.toLowerCase()} you have open. Scan what goes in it.`);
+  if (!mine) return say('', h`<b>${title(x)}</b><br><span class="dim">Lives in: ${where(x)}</span><button class="main" data-a="bring" data-v="${s}">${ic('move')}Move it to ${title(b)}</button><button class="alt" data-a="open" data-v="${s}">Just open it</button>`);
+  const was = x.packed; if (!was) commit({ items: [{ serial: s, packed: true }] });
+  const g = prog(b), left = g.n - g.d; scanName();
+  say(x.status === 'OK' ? 'ok' : 'warn', h`<b>${title(x)} ${was ? 'is already packed' : 'packed'}</b>${x.status !== 'OK' && ', but it is marked ' + x.status}<br>${left ? left + ' left' : 'That is everything'}`);
   if (navigator.vibrate) navigator.vibrate(60);
 }
-function gotCode(text) {
-  if (text === lastCode && Date.now() - lastAt < 2500) { lastAt = Date.now(); return; }
-  lastCode = text; lastAt = Date.now();
-  $('stage').classList.add('hit'); setTimeout(() => $('stage').classList.remove('hit'), 500);
-  const s = parse(text); s ? handle(s) : say('That is not a gear code.', false);
+function bring(s) {
+  const c = { items: [{ serial: s, kit: scanTo, packed: true }] }; backout = opposite(c); commit(c); scanName();
+  say('', h`<b class="ok">${title(by.get(s))} moved here and packed</b><br><button class="link" data-a="unbring">Undo</button>`);
 }
-function decode(src, w, h) {
-  const k = Math.min(1, 900 / Math.max(w, h)); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
-  cx.drawImage(src, 0, 0, cv.width, cv.height);
-  const r = jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height); return r && r.data;
+function gotCode(t) {
+  if (t === lastCode && Date.now() - lastAt < 2500) { lastAt = Date.now(); return; }
+  lastCode = t; lastAt = Date.now();
+  $('stage').classList.add('hit'); setTimeout(() => $('stage') && $('stage').classList.remove('hit'), 500);
+  const s = parse(t); s ? handle(s) : say('warn', 'That is not a gear code.');
 }
-function decodeLive(v) {
+function read(w, hgt) { const r = jsQR(cx.getImageData(0, 0, w, hgt).data, w, hgt); return r && r.data; }
+function decodeLive(v) { // only the middle, near full detail, so the small cable codes stay sharp
   const side = Math.round(Math.min(v.videoWidth, v.videoHeight) * 0.75), n = cv.width = cv.height = Math.min(side, 760);
-  cx.drawImage(v, (v.videoWidth - side) / 2, (v.videoHeight - side) / 2, side, side, 0, 0, n, n);
-  const r = jsQR(cx.getImageData(0, 0, n, n).data, n, n); return r && r.data;
+  cx.drawImage(v, (v.videoWidth - side) / 2, (v.videoHeight - side) / 2, side, side, 0, 0, n, n); return read(n, n);
 }
 function stopCam() { opening++; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
 async function startCam() {
-  const me = ++opening; $('stage').hidden = false; $('photoWrap').hidden = true; say('Point the camera at a label.');
+  stopCam(); const me = opening; lastCode = ''; $('stage').hidden = false; $('snap').hidden = true; say('', 'Point the camera at a label.');
   try {
     if (typeof jsQR !== 'function') throw new Error('scanner not loaded');
     const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } });
     if (me !== opening) return s.getTracks().forEach(t => t.stop());
-    stream = s; $('vid').srcObject = s; await $('vid').play(); tick();
+    stream = s; $('vid').srcObject = s; await $('vid').play(); tick(me);
   } catch (e) {
     if (me !== opening) return;
-    $('stage').hidden = true; $('photoWrap').hidden = typeof jsQR !== 'function';
-    say('Live camera is not available here. ' + (typeof jsQR === 'function' ? 'Take a photo of the code, or type the number.' : 'Type the number instead.'));
+    $('stage').hidden = true; $('snap').hidden = typeof jsQR !== 'function';
+    say('', 'The live camera is not available here. ' + (typeof jsQR === 'function' ? 'Take a photo of the code, or type the number.' : 'Type the number instead.'));
   }
 }
-function tick() {
-  if (!stream) return;
-  const v = $('vid'); if (v.videoWidth) { const t = decodeLive(v); if (t) gotCode(t); }
-  setTimeout(tick, 150);
+function tick(me) {
+  const v = $('vid'); if (me !== opening || !v) return;
+  if (v.videoWidth) { const t = decodeLive(v); if (t) gotCode(t); }
+  setTimeout(tick, 150, me);
 }
-$('bPhoto').onclick = () => $('photo').click();
-$('photo').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+$('shot').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !$('said')) return;
   const img = new Image(), u = URL.createObjectURL(f); img.src = u;
-  try { await img.decode(); const t = decode(img, img.naturalWidth, img.naturalHeight); lastCode = ''; t ? gotCode(t) : say('No code found. Move closer and try again.', false); }
-  catch (x) { say('Could not read that photo.', false); }
+  try {
+    await img.decode(); const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight)); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    cx.drawImage(img, 0, 0, cv.width, cv.height); const t = read(cv.width, cv.height); lastCode = ''; t ? gotCode(t) : say('warn', 'No code found. Move closer and try again.');
+  } catch (x) { say('warn', 'That photo could not be read.'); }
   URL.revokeObjectURL(u);
 };
-function showDigits() { $('digits').textContent = typed.padEnd(4, '_'); }
-function key(k) {
-  if (k === '⌫') typed = typed.slice(0, -1); else if (k === 'Clear') typed = ''; else if (typed.length < 4) typed += k;
-  if (typed.length === 4) { const s = typed; typed = ''; showDigits(); handle(s); } else showDigits();
+$('pic').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f && picFor) addPhoto(f, picFor); };
+
+/* ---- buttons ---- */
+const A = {
+  tab(v) { if (tab === v && st[v].length === 1) { if (v === 'browse' && q) A.wipe(); $('main').scrollTop = 0; return; } nav(() => { if (tab === v) st[v].length = 1; tab = v; }); },
+  back: goBack, go, open(s) { close(); go(holds(by.get(s)) ? 'box' : 'item', s); }, close, load, scan: scanSheet, shoot: shootSheet, add: addSheet, edit: editSheet, bring,
+  tick(s) { commit({ items: [{ serial: s, packed: !by.get(s).packed }] }); },
+  select() { picks = new Set(); draw(); }, unpick() { picks = null; draw(); }, pick(s) { picks.has(s) ? picks.delete(s) : picks.add(s); draw(); },
+  movepicks() { chooser([...picks]); }, move(s) { chooser([s]); }, to(s) { moveTo(sh.list, s); }, put: putIn, in(s) { moveTo([s], sh.to); },
+  clear(s) { commit({ items: allIn(by.get(s)).filter(y => y.packed).map(y => ({ serial: y.serial, packed: false })) }, 'Checklist reset'); },
+  sp(s) { sh.pick.has(s) ? sh.pick.delete(s) : sh.pick.add(s); const y = $('sheet').scrollTop; show('sheet', sh.html()); $('sheet').scrollTop = y; },
+  start() { const shoot = [...sh.pick]; close(); commit({ shoot, items: shown.items.filter(i => i.packed).map(i => ({ serial: i.serial, packed: false })) }, 'New shoot started'); $('main').scrollTop = 0; },
+  keep() { const shoot = [...sh.pick]; close(); commit({ shoot }, 'List changed'); },
+  wipe() { q = ''; $('find').value = ''; show('res', results()); },
+  undo() { const u = undoing; undoing = null; $('toast').hidden = true; if (u) u(); },
+  unbring() { if (!backout) return; const c = backout; backout = null; commit(c); scanName(); say('', 'Move undone.'); },
+  snap() { $('shot').click(); }, photo(s) { picFor = s; $('pic').click(); }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (b && !b.disabled) A[b.dataset.a](b.dataset.v, b.dataset.x);
+});
+// Tapping outside closes a panel, but never one with typing in it. iPhones only report that tap to the panel itself.
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg') && !(sh && sh.form)) close(); });
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'find') { q = t.value; show('res', results()); }
+  if (t.id === 'dest') show('opts', sh.opts());
+  if (t.id === 'code') { t.value = t.value.replace(/\D/g, '').slice(0, 4); if (t.value.length === 4) { const s = t.value; t.value = ''; handle(s); } }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'status') setStatus(cur().s, t.value);
+  if (t.id === 'fcat') { $('lnew').hidden = t.value !== '+'; if (t.value === '+') $('fnew').focus(); }
+  if (t.id === 'ftype') { $('lkit').hidden = t.value === 'Bin'; $('lcat').hidden = t.value !== 'Item'; $('lnew').hidden = t.value !== 'Item' || $('fcat').value !== '+'; }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault(); const id = e.target.id;
+  if (id === 'ef') saveEdit(); if (id === 'af') saveAdd();
+  if (id === 'kf') { const k = clean($('key').value); if (!k) return; try { localStorage.setItem(KEY, k); } catch (x) { /* private window */ } load(); }
+});
+// Picks up changes made in the sheet while the app was in the background.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || $('nav').hidden) return;
+  if ($('vid')) startCam();
+  if (!waiting && (stale || Date.now() - syncedAt > 120000)) sync().catch(() => {});
+});
+addEventListener('online', () => { if (stale && !$('nav').hidden) sync().catch(() => {}); });
+
+/* ---- opening the app ---- */
+function keyPage(note) {
+  close(); $('nav').hidden = true; $('toast').hidden = true;
+  show('main', h`<h1>HVZ Gear</h1><p class="dim">Enter your key once. This phone will remember it.</p><form id="kf"><label>Phone key<input id="key" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX"></label>
+    <button class="main">Open my gear</button><p class="warn" role="status">${note}</p></form>`);
 }
-['1','2','3','4','5','6','7','8','9','Clear','0','⌫'].forEach(k => $('keys').append(el('button', { textContent: k, ariaLabel: k === '⌫' ? 'Delete last digit' : k, style: k === 'Clear' ? 'font-size:17px' : '', onclick: () => key(k) })));
-function openDlg(mode) {
-  if (!items.length) return;
-  if (!$('dlg').open) $('dlg').showModal();
-  $('cam').hidden = mode !== 'scan'; $('pad').hidden = mode === 'scan';
-  $('bSwap').textContent = mode === 'scan' ? 'Type number' : 'Scan code'; $('bSwap').onclick = () => openDlg(mode === 'scan' ? 'type' : 'scan');
-  stopCam(); typed = ''; lastCode = ''; showDigits();
-  mode === 'scan' ? startCam() : say('Type the 4 digits on the label.');
+async function load() {
+  if (!getKey()) return keyPage();
+  $('nav').hidden = true; show('main', h`<p class="dim">Loading your gear…</p>`);
+  try { await sync(); } catch (e) { if (!e.key) show('main', h`<h1>HVZ Gear</h1><p>Your gear could not load. ${e.message}</p><button class="main" data-a="load">Try again</button>`); return; }
+  $('nav').hidden = false; begin();
 }
-function closeDlg() { $('dlg').close(); }
-$('dlg').addEventListener('close', stopCam);
-$('dlg').addEventListener('keydown', e => { if ($('pad').hidden) return; if (/^\d$/.test(e.key)) key(e.key); else if (e.key === 'Backspace') key('⌫'); });
-$('bScan').onclick = () => openDlg('scan'); $('bType').onclick = () => openDlg('type'); $('bDone').onclick = closeDlg;
+show('nb', h`${ic('grid')}Browse`); show('np', h`${ic('bag')}Pack`); show('ns', h`${ic('qr')}Scan`);
 load();
 </script>
 </body>
