@@ -39,7 +39,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.grid .card{margin:0}
 .pic{background:var(--tile);border-radius:9px;height:64px;display:grid;place-items:center;margin-bottom:8px}.pic svg{width:30px;height:30px}
 .pic.big{width:100%;height:150px;border-radius:12px;color:var(--dim);text-align:center;margin-bottom:12px;position:relative;overflow:hidden}
-.pic.has{height:220px}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pic .pill{position:absolute;right:8px;bottom:8px;background:var(--card);color:var(--ink)}
+.pic.has{height:220px}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pic .pill{position:absolute;right:8px;bottom:8px;background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
 .pill{background:var(--tile);border-radius:9px;padding:6px 13px;min-height:44px;display:inline-flex;align-items:center;gap:6px;flex:none;max-width:100%}
 .main,.alt{display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;width:100%;min-height:48px;padding:8px 14px;border-radius:12px;margin-top:12px;font-weight:600;color:inherit;text-decoration:none}
 .main{background:var(--ink);color:var(--bg)}.alt{border:1px solid var(--line);background:var(--card)}.main:disabled{opacity:.4}
@@ -242,13 +242,13 @@ const P = {
   box(v) {
     const x = by.get(v.s); if (!x) return gone;
     const g = prog(x), up = homeOf(x), kind = x.type.toLowerCase(), k = [...kids(x)].sort((a, b) => done(a) - done(b)), any = allIn(x).some(y => y.packed);
-    return h`${backBtn}<div class="row sp"><h1>${title(x)}</h1><span class="num">${x.serial}</span></div>
+    return h`${backBtn}${x.photo && photoBox(x)}<div class="row sp"><h1>${title(x)}</h1><span class="num">${x.serial}</span></div>
       ${up && h`<button class="link dim" data-a="open" data-v="${up.serial}">Inside ${title(up)}</button>`}${x.storage && h`<p class="dim">${x.storage}</p>`}${x.notes && h`<p class="card">${x.notes}</p>`}
       ${picks ? h`<p><b>Tap the pieces you want to move</b></p>` : h`<span class="bar"><i style="width:${g.n ? g.d / g.n * 100 : 0}%"></i></span><p>${g.d} of ${g.n} packed</p>`}
       ${k.length ? k.map(y => checkRow(y, g.d > 0)) : h`<div class="card row"><button class="tick ${x.packed ? 'y' : ''}" data-a="tick" data-v="${x.serial}" aria-pressed="${x.packed ? 'true' : 'false'}" aria-label="Packed: the whole ${kind}"><b>${ic('ok')}</b></button><span class="gr">The whole ${kind}<br><span class="dim sm">Nothing is listed inside yet, so check it off as one thing</span></span></div>`}
       ${picks ? h`<button class="main stick" data-a="movepicks" ${picks.size ? '' : new Raw('disabled')}>${ic('move')}Move ${picks.size || ''} to…</button><button class="alt" data-a="unpick">Cancel</button>`
         : h`<button class="alt" data-a="put" data-v="${x.serial}">Put gear in here</button>${k.length > 0 && h`<button class="alt" data-a="select">${ic('move')}Move gear out</button>`}
-          <button class="alt" data-a="move" data-v="${x.serial}">Move this whole ${kind}</button>${any && h`<button class="alt" data-a="clear" data-v="${x.serial}">Reset for next shoot</button>`}<button class="alt" data-a="edit" data-v="${x.serial}">Edit name or notes</button>`}`;
+          <button class="alt" data-a="move" data-v="${x.serial}">Move this whole ${kind}</button>${any && h`<button class="alt" data-a="clear" data-v="${x.serial}">Reset for next shoot</button>`}${!x.photo && h`<button class="alt" data-a="photo" data-v="${x.serial}">Add a photo</button>`}<button class="alt" data-a="edit" data-v="${x.serial}">Edit name or notes</button>`}`;
   },
   item(v) {
     const x = by.get(v.s); if (!x) return gone;
@@ -461,7 +461,7 @@ async function addPhoto(file, s) {
   try {
     const id = await call('savePhoto', s, data), box = await shelf();
     photos.set(id, URL.createObjectURL(b)); if (box) box.put('/photo/' + id, new Response(b)).catch(() => {});
-    both(g => { one(g, s).photo = id; }); toast('Photo saved');
+    both(g => { one(g, s).photo = id; }); if (cur().s === s) $('main').scrollTop = 0; toast('Photo saved');
   } catch (e) { failed(e); }
 }
 
